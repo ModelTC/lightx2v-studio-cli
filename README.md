@@ -7,7 +7,7 @@ On a server with browser authorization enabled, CLI v0.3.3+ supports lightx2v lo
 
 Command-line client for **LightX2V** — submit, poll, and download AI image/video generation tasks, generate TTS audio, and manage cloned voices via [x2v.light-ai.top](https://x2v.light-ai.top) OpenAPI.
 
-`run --prompt` is required only when the target model requires a prompt. Restoration models can run without a placeholder prompt; the server validates each model’s required fields. This is a development-checkout fix pending package release and Feishu synchronization.
+`run --prompt` is required only when the target model requires a prompt. Restoration models can run without a placeholder prompt; the server validates each model’s required fields. This is a development-checkout fix pending package release. The Chinese guide and canonical Feishu tutorial were synchronized as revision 2026-12-08-r1.
 
 Video generation uses whole seconds for `--duration`; fractional audio duration remains valid for `s2v` quotes. Reported credits come from the server quote, with no fixed API-to-web multiplier assumed. These fixes were verified in the 0.3.4 development checkout on 2026-12-07; this does not announce a new package release.
 
@@ -152,7 +152,7 @@ files are preserved and reported as a conflict rather than overwritten.
 Bundled source: [CLI and Canvas Skill](skills/lightx2v-canvas/SKILL.md).
 
 This is the 0.3.4 candidate, documentation revision 2026-12-08-r1; it is not yet
-a public software release. Feishu tutorial content was updated, but table layout repair and cloud readback remain pending; synchronization is not complete.
+a public software release. The canonical Feishu tutorial was synchronized as revision 2026-12-08-r1, including native tables and code blocks, and reopened for verification.
 
 ## Links
 
@@ -253,7 +253,7 @@ CLI 0.3.4 uses `lightx2v canvas` throughout help, completion and examples. The p
 Canvas editing uses `POST /api/v1/workflow/{workflow_id}/edit` with `kind: "intent"`. This development client requires the matching server update; existing commands and operation journals are unchanged.
 
 
-Document runs reuse existing bodies. With a compatible server, a document with a local prompt and an empty body generates within the selected scope. Use `canvas quote` and `canvas run` with `--mode single --node-id DOCUMENT_ID --intent generate-document` to explicitly regenerate an existing body; keep the same operation ID on retries. This flag is a worktree change pending release; the canonical Chinese guide is revision 2026-12-08-r1. Feishu synchronization is pending.
+Document runs reuse existing bodies. With a compatible server, a document with a local prompt and an empty body generates within the selected scope. Use `canvas quote` and `canvas run` with `--mode single --node-id DOCUMENT_ID --intent generate-document` to explicitly regenerate an existing body; keep the same operation ID on retries. This flag is a worktree change pending release; the canonical Chinese guide is revision 2026-12-08-r1. The canonical Feishu tutorial was synchronized and reopened on 2026-12-08.
 
 ## CLI 0.3.4 test snapshot: discovery and recovery
 

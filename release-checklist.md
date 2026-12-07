@@ -33,7 +33,7 @@ Source preparation and local build/tests are distinct from public publication. P
 
 - The CLI owns `skills/lightx2v-canvas`; wheel and sdist must ship that exact source. The install script and `lightx2v update` synchronize it; direct pip/pipx installation needs `lightx2v skill install`. Preserve edited Skill folders instead of silently replacing them.
 - Public Skills repository migration, website/API documentation entry changes and real public install/update remain release tasks. Do not advertise the bundled path on main until this PR is merged and installable.
-- Canonical Chinese tutorial revision: 2026-12-08-r1. **Feishu synchronization incomplete**: the updated tutorial was saved, but HTML paste converted tables into narrow embedded sheets. Preserve the original table style, repair layout and reopen the canonical tutorial before public release. Browser control disconnected during repair; no successful layout verification is claimed.
+- Canonical Chinese tutorial revision: 2026-12-08-r1. **Feishu synchronized and reopened on 2026-12-08** at https://my.feishu.cn/wiki/P7e4wqY1uie5kAklYlncbxckn8b. The complete copied text matches the approved revision; native tables and code blocks were preserved. The quick-start and model-parameter tables were checked after cloud reload, including their column widths and wrapping.
 - This change is prepared for PR review only. Do not publish a tag, package, release policy or website change as part of the commit.
 
 ## Candidate verification (2026-12-08)
