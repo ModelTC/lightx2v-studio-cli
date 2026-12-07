@@ -7,6 +7,12 @@ description: Use the LightX2V CLI for images, video, speech, cloned voices and o
 
 This Skill is bundled with the CLI and uses its public interfaces. Check the installed version with lightx2v --version after installation or an update. Install/update this exact bundled copy with lightx2v skill install; do not fetch a separate Skills repository.
 
+## Read the relevant reference
+
+- Standalone generation and media inputs: [generation](references/generation.md).
+- Built-in TTS, cloning, saved voices and speech troubleshooting: [voice and TTS](references/voice-tts.md).
+- Several visible people, even when only one should speak: read the complete [multi-person S2V procedure](references/s2v-multi.md) before preparing a request.
+
 ## Login and readiness
 
 On a server with browser authorization enabled, CLI v0.3.3+ supports lightx2v login. In a headless environment, run lightx2v login --headless --json and show only the URL and short code. After the user approves, run lightx2v login --resume --json in the same environment and against the same origin. Exit code 3 means pending; follow retry_after. Run lightx2v models once connected. CLI credentials last 30 days and are revocable in API Keys. On HTTP 401, repeat browser authorization. Use lightx2v login --api-key only when the service explicitly reports that browser authorization is unsupported, or the user chooses manual Key entry. A failed doctor request or connectivity check alone is not that evidence.

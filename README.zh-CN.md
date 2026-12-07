@@ -2,7 +2,7 @@
 
 **把创作需求交给 Agent，也可以用终端精确控制每一步。**
 
-适用版本：CLI 0.3.4 · 内容更新：2026-12-08 · 文档修订：2026-12-08-r1。命名说明：从 0.3.4 起统一使用 canvas；旧入口（workflow）和旧画布选择参数仅保留隐藏兼容，帮助、补全与示例均推荐 canvas。API 响应中的 workflow_id 仍是后端画布标识。
+适用版本：CLI 0.3.4 · 内容更新：2026-12-08 · 文档修订：2026-12-08-r2。命名说明：从 0.3.4 起统一使用 canvas；旧入口（workflow）和旧画布选择参数仅保留隐藏兼容，帮助、补全与示例均推荐 canvas。API 响应中的 workflow_id 仍是后端画布标识。
 
 > **新版发布前说明**：本教程按 0.3.4 完整能力编写。浏览器授权和公共画布功能需要新版 CLI 与兼容服务共同支持。开发服务本轮已完成浏览器授权及部分真实生成、查询、下载与复用验收，完整 E2E 仍未完成；本轮未发布新版安装包，公网安装及公共画布入口尚未重新验收。正式使用前请先检查版本和 `doctor`；不要把成功安装旧版当作新版已可用。具体核验范围见文末。
 
@@ -217,7 +217,7 @@ lightx2v skill install
 lightx2v skill install --dir ~/.codex/skills --json
 ```
 
-安装脚本和 `lightx2v update` 会同时同步 CLI 随包 Skill；直接用 pip／pipx 安装或升级后执行上面的命令。默认目录为 `~/.agents/skills/lightx2v-canvas`，也可用 `LIGHTX2V_SKILL_DIR` 指定 Skills 根目录。无需另装公开 Skills 仓库。同步不联网、不登录、不生成，也不修改凭据；检测到本地 Skill 改动时保留原目录并报错。按目标 Agent 的 Skill 加载规则启用。内容参考仓库内的 [Canvas Skill](https://github.com/ModelTC/lightx2v-studio-cli/blob/main/skills/lightx2v-canvas/SKILL.md)；该链接随新版代码发布后可用。Skill 提供流程指导，实际模型、参数与 Script 字段仍查实时能力。
+安装脚本和 `lightx2v update` 会同时同步 CLI 随包 Skill；直接用 pip／pipx 安装或升级后执行上面的命令。默认目录为 `~/.agents/skills/lightx2v-canvas`，也可用 `LIGHTX2V_SKILL_DIR` 指定 Skills 根目录。无需另装公开 Skills 仓库。同步不联网、不登录、不生成，也不修改凭据；检测到本地 Skill 改动时保留原目录并报错。按目标 Agent 的 Skill 加载规则启用。内容参考仓库内的 [Canvas Skill](https://github.com/ModelTC/lightx2v-studio-cli/blob/main/skills/lightx2v-canvas/SKILL.md)；该链接随新版代码发布后可用。Skill 提供流程指导，实际模型、参数与 Script 字段仍查实时能力。 配套参考补充了内置 TTS／克隆音色的参数与恢复，以及多人数字人的遮罩、分角色音轨和人物声音对应确认；不包含旧版 workflow API／节点说明或直接 HTTP 操作指南。
 
 ## 4. 图片、视频与音频生成
 
@@ -1031,13 +1031,13 @@ lightx2v canvas run CANVAS_ID --mode single --node-id DOCUMENT_ID --intent gener
 
 该意图只适用于单个文本节点；更新提示词或正文仍只保存，不自行生成。超时重试保持原操作 ID 和参数。
 
-本节属于未发布候选功能；云端教程以文首 2026-12-08-r1 修订为同步基准，软件发布状态另行核对。
+本节属于未发布候选功能；云端教程以文首 2026-12-08-r2 修订为同步基准，软件发布状态另行核对。
 
 ### 2026-12-01 测试快照补充（r4）
 
 本次源码测试 83 项通过，覆盖编组分页、节点读取选项、模型规格透传、断网 JSON 错误和本地媒体报价。隔离 HTTP 服务复用后端真实查询／分页与素材元信息校验，验证 1000 节点、1000 组成员完整续页及过期游标；费用和生成执行器为模拟。`models --task i2v --json` 已读取开发服务的真实公开规格。没有使用真实用户画布进行写操作或付费生成，Windows／macOS 尚未实机验证。
 
-以上为 2026-12-01 的历史测试快照；本教程当前修订为 2026-12-08-r1。测试包不等于公开发布。
+以上为 2026-12-01 的历史测试快照；本教程当前修订为 2026-12-08-r2。测试包不等于公开发布。
 
 ### 2026-12-08 安装与 Skill 收拢（r1）
 

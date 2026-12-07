@@ -30,3 +30,5 @@ Installation, login, generation approval and recovery rules in SKILL.md still ap
 - Treat CDN/signed media URLs as temporary. Do not forward API keys to downloads
   or unrelated hosts. Inspect the requested outputs and report failed/unavailable
   parts instead of treating admission or a URL alone as a completed deliverable.
+
+For detailed TTS and voice cloning, read [voice-tts.md](voice-tts.md). For several visible people, read [s2v-multi.md](s2v-multi.md) before preparing a request.

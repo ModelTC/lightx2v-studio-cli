@@ -7,7 +7,7 @@ On a server with browser authorization enabled, CLI v0.3.3+ supports lightx2v lo
 
 Command-line client for **LightX2V** — submit, poll, and download AI image/video generation tasks, generate TTS audio, and manage cloned voices via [x2v.light-ai.top](https://x2v.light-ai.top) OpenAPI.
 
-`run --prompt` is required only when the target model requires a prompt. Restoration models can run without a placeholder prompt; the server validates each model’s required fields. This is a development-checkout fix pending package release. The Chinese guide and canonical Feishu tutorial were synchronized as revision 2026-12-08-r1.
+`run --prompt` is required only when the target model requires a prompt. Restoration models can run without a placeholder prompt; the server validates each model’s required fields. This is a development-checkout fix pending package release. The canonical Feishu tutorial was verified at revision 2026-12-08-r1; the new reference guidance in revision r2 is pending synchronization.
 
 Video generation uses whole seconds for `--duration`; fractional audio duration remains valid for `s2v` quotes. Reported credits come from the server quote, with no fixed API-to-web multiplier assumed. These fixes were verified in the 0.3.4 development checkout on 2026-12-07; this does not announce a new package release.
 
@@ -151,8 +151,8 @@ does not log in, generate media or change credentials. Locally modified Skill
 files are preserved and reported as a conflict rather than overwritten.
 Bundled source: [CLI and Canvas Skill](skills/lightx2v-canvas/SKILL.md).
 
-This is the 0.3.4 candidate, documentation revision 2026-12-08-r1; it is not yet
-a public software release. The canonical Feishu tutorial was synchronized as revision 2026-12-08-r1, including native tables and code blocks, and reopened for verification.
+This is the 0.3.4 candidate, documentation revision 2026-12-08-r2; it is not yet
+a public software release. Feishu revision 2026-12-08-r1 was verified with native tables and code blocks; revision r2 reference guidance has not yet been synchronized.
 
 ## Links
 
@@ -253,7 +253,7 @@ CLI 0.3.4 uses `lightx2v canvas` throughout help, completion and examples. The p
 Canvas editing uses `POST /api/v1/workflow/{workflow_id}/edit` with `kind: "intent"`. This development client requires the matching server update; existing commands and operation journals are unchanged.
 
 
-Document runs reuse existing bodies. With a compatible server, a document with a local prompt and an empty body generates within the selected scope. Use `canvas quote` and `canvas run` with `--mode single --node-id DOCUMENT_ID --intent generate-document` to explicitly regenerate an existing body; keep the same operation ID on retries. This flag is a worktree change pending release; the canonical Chinese guide is revision 2026-12-08-r1. The canonical Feishu tutorial was synchronized and reopened on 2026-12-08.
+Document runs reuse existing bodies. With a compatible server, a document with a local prompt and an empty body generates within the selected scope. Use `canvas quote` and `canvas run` with `--mode single --node-id DOCUMENT_ID --intent generate-document` to explicitly regenerate an existing body; keep the same operation ID on retries. This flag is a worktree change pending release; the canonical Chinese guide is revision 2026-12-08-r2. Feishu was reopened for revision r1 on 2026-12-08; the r2 additions remain pending.
 
 ## CLI 0.3.4 test snapshot: discovery and recovery
 
@@ -278,3 +278,5 @@ The development CLI supports repeatable `--from-node NODE_ID` and `--from-group 
 The development CLI also supports `--prompt` and `--prompt-file` on node create/update. On image editing and omni-reference video nodes, quoted `@"node name"` or `@"node ID"` mentions bind to existing connected media. Use `--from-stdin` to consume complete same-canvas node query results or saved single-node receipts. `canvas context` shows binding provenance, `canvas unuse` clears the local binding, and `canvas video upscale NODE_ID` saves a linked upscale node without running it.
 
 For ordinary image/video/audio generation, store the prompt directly on the generation node using `canvas node create --text-inputs '{"in-text":"..."}'`. This appears in the prompt composer below that node. For an existing node, read and edit with `canvas text get/edit NODE_ID --kind prompt`; `--kind document` edits a document body instead. Create a separate text node only for shared inputs, independently maintained documents, or an explicit user request. Preserve existing connected workflows. Script anchors and shots retain their own declared prompt fields and group-creation flow.
+
+Bundled references cover built-in TTS, cloned voices and multi-person digital humans (masks, full-timeline role tracks and reviewed bindings). Legacy workflow/API guides are not bundled; Canvas uses its live capabilities.
