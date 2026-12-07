@@ -12,7 +12,7 @@ from lightx2v.cli.common_args import add_json_flag, add_quiet_flag
 from lightx2v.cli.config import resolve_config
 from lightx2v.cli.console import CliConsole, Spinner
 from lightx2v.cli.json_util import load_json_arg
-from lightx2v.cli.media import file_to_base64_input
+from lightx2v.cli.media import file_to_base64_input, build_quote_body
 from lightx2v.cli.output import default_output_path, infer_output_name
 from lightx2v.cli.payload import add_run_convenience_flags, apply_convenience_flags
 
@@ -70,8 +70,8 @@ def build_submit_body(args: argparse.Namespace) -> dict[str, Any]:
     if args.audio:
         body["input_audio"] = file_to_base64_input(args.audio)
 
-    if "prompt" not in body:
-        raise ValueError("prompt is required; pass --prompt or include it in --input JSON")
+    # Required parameters depend on the resolved server model specification.
+    # Restoration and optional-prompt models must not need a dummy prompt.
 
     return body
 
@@ -81,6 +81,9 @@ def handle(args: argparse.Namespace) -> int:
     try:
         config = resolve_config()
         body = build_submit_body(args)
+        quote_body = build_quote_body(body,args) if args.quote else None
+        # input_meta describes a quote; submission validates the actual media.
+        body.pop('input_meta',None)
     except Exception as exc:
         if args.json:
             print(json.dumps({"type": "error", "message": str(exc)}, ensure_ascii=False))
@@ -90,9 +93,9 @@ def handle(args: argparse.Namespace) -> int:
 
     task = body["task"]
     try:
-        with LightX2VClient(config, notify_updates=not args.json and not args.quiet) as client:
+        with LightX2VClient(config, notify_updates=not args.quiet, json_mode=args.json) as client:
             if args.quote:
-                quote = client.quote(body)
+                quote = client.quote(quote_body)
                 credits = quote.get("quoted_credits")
                 console.event("quote", quoted_credits=credits)
                 console.println(f"quoted_credits: {credits}")
@@ -106,7 +109,7 @@ def handle(args: argparse.Namespace) -> int:
             console.event("submit", task_id=task_id, quoted_credits=quoted)
             console.println(f"task_id: {task_id}")
             if quoted is not None:
-                console.println(f"quoted_credits: {quoted} (API channel is 2x web pricing)")
+                console.println(f"quoted_credits: {quoted}")
 
             deadline = time.time() + args.timeout
             final: dict[str, Any] | None = None

@@ -25,7 +25,10 @@ def apply_convenience_flags(body: dict[str, Any], args: argparse.Namespace) -> N
     if getattr(args, "duration", None) is not None:
         task = body.get("task", "")
         if task in ("t2av", "i2av", "ref2av"):
-            body["video_duration_seconds"] = float(args.duration)
+            duration = float(args.duration)
+            if not duration.is_integer():
+                raise ValueError("--duration must be a whole number of seconds for video generation")
+            body["video_duration_seconds"] = int(duration)
         elif task == "s2v":
             meta = dict(body.get("input_meta") or {})
             meta["audio_seconds"] = float(args.duration)
@@ -41,6 +44,6 @@ def add_run_convenience_flags(parser: argparse.ArgumentParser) -> None:
         help="Model resolution tier, e.g. 544p, 768p, 720p, or 1080p",
     )
     parser.add_argument("--aspect-ratio", help="Aspect ratio e.g. 16:9")
-    parser.add_argument("--duration", type=float, help="Duration in seconds (t2av/i2av/ref2av/s2v)")
+    parser.add_argument("--duration", type=float, help="Video duration in whole seconds; s2v audio duration may be fractional")
     parser.add_argument("--vsr-preset", help="VSR preset e.g. 1080_standard")
     parser.add_argument("--vsr-input-slot", choices=["video", "image"], help="VSR input slot")

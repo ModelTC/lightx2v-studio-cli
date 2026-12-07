@@ -23,7 +23,8 @@ def with_client(
     try:
         with LightX2VClient(
             config,
-            notify_updates=not getattr(args, "json", False) and not getattr(args, "quiet", False),
+            notify_updates=not getattr(args, "quiet", False),
+            json_mode=getattr(args, "json", False),
         ) as client:
             return fn(client, args, console)
     except ApiError as exc:

@@ -1,0 +1,43 @@
+# CLI release checklist
+
+Applies to the 0.3.4 candidate, prepared 2026-12-08. This is a release procedure, not proof of publication. Preserve unrelated local work when preparing the release commit.
+
+## Before publication
+
+- Keep `pyproject.toml` and `lightx2v/__init__.py` versions identical; bump both for the next public version. A replacement development wheel with the same version needs `pip install --force-reinstall`.
+- Run the entire CLI suite with simulated HTTP/models, then build wheel and sdist from the exact reviewed source. Do not include credentials, `.env`, `.local`, saved auth, operation journals or private media.
+- Install the wheel into an empty virtual environment. From outside the source checkout, run `pip check`, `lightx2v --version`, `login --help`, `canvas --help`, and the CLI tests. Verify model/Canvas/JSON update notices on stderr, clean stdout, throttling, and no automatic upgrade/retry.
+- Exercise browser login/headless/resume with a dedicated test account on the intended server. Mock tests do not establish real account authorization. Confirm installation and update on supported OSes; flag untested Windows/macOS rather than claiming cross-platform acceptance.
+- Verify the original installer/update source selects the released code. The current installer installs GitHub main, not a release tag or PyPI; publishing a tag or wheel alone does not make `lightx2v update` install it. Merge reviewed release code into that source before advertising it, or intentionally change and verify the install source first.
+- Update Chinese README, English/install docs, bundled Skill and Feishu tutorial together. Reopen Feishu after saving. Pending Feishu access is a release task, not a successful sync.
+- Record source identity, artifact SHA-256, actual checks, known limitations and the previous server policy. Do not run paid generation as a connection test.
+
+## Publication order
+
+1. Publish the reviewed source/artifacts to the declared installation source under explicit publication authorization.
+2. On a clean machine, install through that public source and check the resulting version/help. Verify `lightx2v update` using a disposable old installation; keep user configuration and operation identities intact.
+3. Only after that succeeds, update Deploy's `lightx2v_deploy/configs/cli_client.json` (`latest_version`). Preserve `minimum_version` unless actual compatibility testing justifies changing it; the minimum is not simply the latest version.
+4. Deploy/restart the affected API instances: the policy is loaded at startup. This policy-only change does not require replacing Agent/model Workers or clearing their state.
+5. Make a read-only API request, verify `X-LightX2V-CLI-Latest-Version` and minimum headers, and check notices from an older CLI in ordinary, JSON and Canvas modes. Confirm JSON remains independently parseable and notices are throttled. No new-version header before public installation works.
+6. Verify the website's declared CLI release/install source and browser authorization. An API header does not update a built frontend's release setting.
+
+## Recovery
+
+If the new release cannot be installed or breaks compatibility, restore the previous server version policy and roll the API policy deployment back; do not erase credentials, operations or artifacts. Tell affected users how to install the known-good version using their original install method. Do not repeatedly auto-upgrade, automatically replay writes or change paid task scope.
+
+## Current status
+
+Source preparation and local build/tests are distinct from public publication. Public source availability, clean public install/update, real-account login, Windows/macOS testing and Feishu synchronization require their own evidence. The server must continue declaring the actually released version until those publication prerequisites are met.
+
+## Bundled Skill PR preparation (2026-12-08)
+
+- The CLI owns `skills/lightx2v-canvas`; wheel and sdist must ship that exact source. The install script and `lightx2v update` synchronize it; direct pip/pipx installation needs `lightx2v skill install`. Preserve edited Skill folders instead of silently replacing them.
+- Public Skills repository migration, website/API documentation entry changes and real public install/update remain release tasks. Do not advertise the bundled path on main until this PR is merged and installable.
+- Canonical Chinese tutorial revision: 2026-12-08-r1. **Feishu synchronization incomplete**: the updated tutorial was saved, but HTML paste converted tables into narrow embedded sheets. Preserve the original table style, repair layout and reopen the canonical tutorial before public release. Browser control disconnected during repair; no successful layout verification is claimed.
+- This change is prepared for PR review only. Do not publish a tag, package, release policy or website change as part of the commit.
+
+## Candidate verification (2026-12-08)
+
+- All 111 tests passed from a staged source snapshot and again against its wheel installed in a fresh virtual environment outside the checkout. These are the same cases, not 222 distinct tests.
+- Wheel and sdist built successfully, including a wheel rebuilt from the sdist. Bundled Skill and generation reference match their source bytes; private configuration and journals are excluded.
+- Offline Skill installation, version output, dependency integrity and Skill validation passed. Real-account authorization, paid generation, public install/update and Windows/macOS acceptance were not exercised in this verification.
