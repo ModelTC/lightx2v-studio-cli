@@ -27,6 +27,15 @@ def transport(tmp_path,monkeypatch):
             return httpx.Response(state.get('guide_status', 200), json=state['guide_response'])
         if path.endswith('/script') and state.get('script_http_error'):
             return httpx.Response(state.get('script_http_status', 404), json=state['script_http_error'])
+        if path.endswith('/uploads') and state.get('retry_upload'):
+            from email.parser import BytesParser
+            from email.policy import default
+            message = BytesParser(policy=default).parsebytes(
+                b'Content-Type: ' + request.headers['content-type'].encode() + b'\r\n\r\n' + request.content)
+            arguments, media = [part.get_payload(decode=True) for part in message.iter_parts()]
+            uploads = state.setdefault('uploads', [])
+            uploads.append((json.loads(arguments), media))
+            return httpx.Response(429 if len(uploads) == 1 else 200, json={'saved': True})
         if path.endswith('/edit') or path == '/api/v1/workflow/create':
             if state.get('mutation_error'):
                 return httpx.Response(503, json=state['mutation_error'])
@@ -153,12 +162,25 @@ def test_generated_operation_id_is_saved_before_effect(transport,monkeypatch,cap
     assert record['body']['items'][0]=={'item_id':'rename','action':'metadata','name':'New'}
 
 
+def test_rate_limited_upload_reuses_operation_and_file(transport, tmp_path):
+    _, state = transport
+    state['retry_upload'] = True
+    media = tmp_path / 'speech.mp4'
+    media.write_bytes(b'sample video')
+    assert main(['canvas', 'upload', 'w', '--file', str(media), '--json']) == 0
+    first, second = state['uploads']
+    assert first == second
+    assert first[0]['operation_id'] and first[1] == media.read_bytes()
+
+
 def test_download_redirect_never_sends_key_to_cdn(tmp_path,monkeypatch):
     requests=[]
     def handler(request):
         requests.append(request)
         if request.url.host=='api.example.test':
             assert request.headers.get('authorization')=='Bearer apikey_fixture'
+            if len(requests) == 1:
+                return httpx.Response(429)
             return httpx.Response(307,headers={'Location':'https://cdn.example.test/object'})
         assert 'authorization' not in request.headers
         return httpx.Response(200,content=b'original bytes')
@@ -169,7 +191,7 @@ def test_download_redirect_never_sends_key_to_cdn(tmp_path,monkeypatch):
     info=public.fetch_file(client,'/media/file',target)
     assert target.read_bytes()==b'original bytes'
     assert info['sha256']==hashlib.sha256(b'original bytes').hexdigest()
-    assert len(requests)==2
+    assert len(requests)==3
 
 
 def test_exclusive_publication_does_not_overwrite(tmp_path):

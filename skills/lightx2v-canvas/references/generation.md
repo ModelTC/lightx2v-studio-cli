@@ -32,3 +32,13 @@ Installation, login, generation approval and recovery rules in SKILL.md still ap
   parts instead of treating admission or a URL alone as a completed deliverable.
 
 For detailed TTS and voice cloning, read [voice-tts.md](voice-tts.md). For several visible people, read [s2v-multi.md](s2v-multi.md) before preparing a request.
+
+### Video dubbing and lip sync
+
+Use the service model spec to check availability and target language codes.
+To translate a video's dialogue, run `lightx2v run dub/LightDubber --video source.mp4 --target-language ja -o dubbed.mp4`. Omit `--source-language` for automatic detection.
+
+For multiple versions, run `lightx2v run dub/LightDubber --video source.mp4 --target-language ja,ko,es --output-dir ./dubbed`. Each language receives its own task ID and output file. With `--json`, the final record lists each language under `result.items`. After a partial failure, keep the accepted task IDs and retry only rejected languages. Check task history before retrying an uncertain submission.
+Set `sync_lips` to false for translated audio with the original picture.
+Retrieve the translation subtitles with `lightx2v result TASK_ID --name output_subtitles -o translated.srt`.
+For standalone lip sync with an existing soundtrack, use `lightx2v run s2v/TBDub --video source.mp4 --audio target.wav -o synced.mp4`. Both inputs must have matching durations within 0.2 seconds.

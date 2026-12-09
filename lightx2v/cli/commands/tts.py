@@ -10,6 +10,8 @@ from lightx2v.cli.common_args import add_json_flag, add_quiet_flag
 
 def add_parser(subparsers: argparse._SubParsersAction) -> None:
     parser = subparsers.add_parser("tts", help="Generate speech with a built-in TTS voice")
+    parser.add_argument("--quote", action="store_true", help="Show the speech estimate without generating audio")
+    parser.add_argument("--operation-id", help="Reuse this ID when retrying the same synthesis")
     parser.add_argument("--text", required=True, help="Text to synthesize")
     parser.add_argument("--voice-type", required=True, help="VoiceType from `lightx2v voices`")
     parser.add_argument("--resource-id", required=True, help="ResourceID from `lightx2v voices`, e.g. seed-tts-2.0")
@@ -38,7 +40,14 @@ def handle(args: argparse.Namespace) -> int:
             "loudness_rate": args.loudness_rate,
             "pitch": args.pitch,
         }
-        content, content_type = client.generate_tts(body)
+        if args.quote:
+            print(json.dumps(client.quote_speech(body["text"]), ensure_ascii=False))
+            return 0
+        from uuid import uuid4
+        import sys
+        operation_id = args.operation_id or uuid4().hex
+        print(f"Speech operation ID: {operation_id}", file=sys.stderr)
+        content, content_type = client.generate_tts(body, operation_id=operation_id)
         out = Path(args.output)
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_bytes(content)

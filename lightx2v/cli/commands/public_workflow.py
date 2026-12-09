@@ -512,11 +512,15 @@ def handle(args):
                     if position:body['position']=position
                     def send_upload(body):
                         import mimetypes
-                        with path.open('rb') as source:
-                            request=httpx.Request('POST',urljoin(client.config.base_url+'/',api_path(wid,'uploads')),
-                                headers={'Authorization':'Bearer '+client.config.api_key},data={'arguments':json.dumps(body)},
-                                files={'file':(path.name,source,mimetypes.guess_type(path.name)[0] or 'application/octet-stream')})
-                            response=client._client.send(request)
+                        for attempt in range(5):
+                            with path.open('rb') as source:
+                                request=httpx.Request('POST',urljoin(client.config.base_url+'/',api_path(wid,'uploads')),
+                                    headers={'Authorization':'Bearer '+client.config.api_key},data={'arguments':json.dumps(body)},
+                                    files={'file':(path.name,source,mimetypes.guess_type(path.name)[0] or 'application/octet-stream')})
+                                response=client._client.send(request)
+                            if response.status_code != 429 or attempt == 4:
+                                break
+                            time.sleep(0.05 * (attempt + 1))
                         if not response.is_success:raise client._parse_error(response)
                         return response.json()
                     result=mutate(client,doctor,args,wid,'upload',body,send_upload)

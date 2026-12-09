@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import mimetypes
 import sys
 import time
 from collections.abc import Iterator
@@ -49,10 +50,11 @@ class LightX2VClient:
     def __exit__(self, *args: object) -> None:
         self.close()
 
-    def _request(self, method: str, path: str, *, json: dict | None = None, params: dict | None = None) -> Any:
+    def _request(self, method: str, path: str, *, json: dict | None = None, params: dict | None = None,
+                 headers: dict | None = None) -> Any:
         last_error: ApiError | None = None
         for attempt in range(5):
-            response = self._client.request(method, path, json=json, params=params)
+            response = self._client.request(method, path, json=json, params=params, headers=headers)
             self._update_checker.observe_headers(response.headers)
             if response.status_code == 429 and attempt < 4:
                 time.sleep(0.05 * (attempt + 1))
@@ -74,8 +76,9 @@ class LightX2VClient:
         json: dict | None = None,
         params: dict | None = None,
         timeout: float | None = None,
+        headers: dict | None = None,
     ) -> tuple[bytes, str]:
-        response = self._client.request(method, path, json=json, params=params, timeout=timeout)
+        response = self._client.request(method, path, json=json, params=params, timeout=timeout, headers=headers)
         self._update_checker.observe_headers(response.headers)
         if not response.is_success:
             raise self._parse_error(response)
@@ -109,7 +112,10 @@ class LightX2VClient:
     def quote(self, body: dict) -> dict:
         return self._request("POST", "/api/v1/billing/quote", json=body)
 
-    def submit(self, body: dict) -> dict:
+    def submit(self, body: dict, *, idempotency_key: str | None = None) -> dict:
+        if idempotency_key:
+            return self._request("POST", "/api/v1/task/submit", json=body,
+                                 headers={"Idempotency-Key": idempotency_key})
         return self._request("POST", "/api/v1/task/submit", json=body)
 
     def query(self, task_id: str) -> dict:
@@ -149,8 +155,11 @@ class LightX2VClient:
     def list_voices(self, *, version: str = "all", fields: str = "card") -> dict:
         return self._request("GET", "/api/v1/voices/list", params={"version": version, "fields": fields})
 
-    def generate_tts(self, body: dict) -> tuple[bytes, str]:
-        return self._request_bytes("POST", "/api/v1/tts/generate", json=body, timeout=180.0)
+    def quote_speech(self, text: str) -> dict:
+        return self._request("POST", "/api/v1/tts/quote", json={"text": text})
+
+    def generate_tts(self, body: dict, *, operation_id: str | None = None) -> tuple[bytes, str]:
+        return self._request_bytes("POST", "/api/v1/tts/generate", json=body, timeout=180.0, headers={"Idempotency-Key": operation_id} if operation_id else None)
 
     def create_voice_clone(self, audio_path: str | Path, *, text: str = "") -> dict:
         path = Path(audio_path)
@@ -163,7 +172,7 @@ class LightX2VClient:
                 "User-Agent": f"lightx2v-cli/{__version__}",
             },
         ) as multipart_client:
-            files = {"file": (path.name, audio, "application/octet-stream")}
+            files = {"file": (path.name, audio, mimetypes.guess_type(path.name)[0] or "application/octet-stream")}
             data = {"text": text} if text else None
             response = multipart_client.post(
                 "/api/v1/voice/clone",
@@ -181,8 +190,8 @@ class LightX2VClient:
     def list_voice_clones(self) -> dict:
         return self._request("GET", "/api/v1/voice/clone/list")
 
-    def generate_voice_clone_tts(self, body: dict) -> tuple[bytes, str]:
-        return self._request_bytes("POST", "/api/v1/voice/clone/tts", json=body, timeout=180.0)
+    def generate_voice_clone_tts(self, body: dict, *, operation_id: str | None = None) -> tuple[bytes, str]:
+        return self._request_bytes("POST", "/api/v1/voice/clone/tts", json=body, timeout=180.0, headers={"Idempotency-Key": operation_id} if operation_id else None)
 
     def delete_voice_clone(self, speaker_id: str) -> dict:
         return self._request("DELETE", f"/api/v1/voice/clone/{speaker_id}")

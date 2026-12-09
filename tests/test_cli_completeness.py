@@ -166,3 +166,85 @@ def test_missing_required_prompt_remains_a_server_validation_failure(account,mon
     monkeypatch.setattr(LightX2VClient,"query",lambda *a,**kw:pytest.fail("Rejected task must not be polled"))
     assert main(["run","t2i/Qwen-Image-2512","--no-download","--json"])==1
     assert "prompt_required" in capsys.readouterr().out
+
+
+def test_seed_audio_run_submits_once_and_downloads_output_audio(account, tmp_path, monkeypatch, capsys):
+    queries = []
+
+    def request(self, method, path, **kwargs):
+        queries.append((path, kwargs))
+        if path.endswith("/submit"):
+            assert kwargs["headers"] == {"Idempotency-Key": "seed-test"}
+            assert kwargs["json"]["task"] == "t2a"
+            assert kwargs["json"]["reference_speakers"] == ["zh_female_vv_uranus_bigtts"]
+            return {"task_id": "seed-task", "quoted_credits": 1800}
+        if path.endswith("/query"):
+            return {"status": "SUCCEED"}
+        if path.endswith("/result_url"):
+            assert kwargs["params"]["name"] == "output_audio"
+            return {"url": "https://example.test/result.wav"}
+        pytest.fail(path)
+
+    monkeypatch.setattr(LightX2VClient, "_request", request)
+    monkeypatch.setattr(LightX2VClient, "download", lambda *_: b"RIFF0000WAVE")
+    monkeypatch.chdir(tmp_path)
+    assert main(["run", "t2a/seed-audio-1.5", "--prompt", "Use @Audio1 to say hello.",
+                 "--input", '{"reference_speakers":["zh_female_vv_uranus_bigtts"]}',
+                 "--idempotency-key", "seed-test", "--json"]) == 0
+    assert (tmp_path / "output.wav").read_bytes() == b"RIFF0000WAVE"
+    assert sum(path.endswith("/submit") for path, _ in queries) == 1
+    assert "output_audio" in capsys.readouterr().out
+
+
+def test_dubbing_languages_submit_in_parallel_and_keep_partial_results(account, tmp_path, monkeypatch, capsys):
+    import threading
+
+    submitted = []
+    submissions_started = threading.Barrier(3, timeout=5)
+    video = tmp_path / "clip.mp4"
+    video.write_bytes(b"fixture")
+    output = tmp_path / "dubbed"
+
+    def request(self, method, path, **kwargs):
+        if path.endswith("/specs"):
+            return {"specs": [{"parameters": {"target_language": {"options": ["ja", "ko", "es"]}}}]}
+        if path.endswith("/submit"):
+            body = kwargs["json"]
+            submitted.append(body)
+            submissions_started.wait()
+            if body["target_language"] == "es":
+                raise ApiError(409, "Active task limit reached")
+            return {"task_id": f"task-{body['target_language']}", "quoted_credits": 20}
+        if path.endswith("/query"):
+            assert len(submitted) == 3
+            return {"status": "SUCCEED"}
+        if path.endswith("/result_url"):
+            return {"url": f"https://api.example.test/{kwargs['params']['task_id']}.mp4"}
+        pytest.fail(path)
+
+    monkeypatch.setattr(LightX2VClient, "_request", request)
+    monkeypatch.setattr(LightX2VClient, "download", lambda self, url: url.encode())
+    status = main(["run", "dub/LightDubber", "--video", str(video), "--target-language", "ja, KO,ja,es",
+                   "--source-language", "zh", "--output-dir", str(output), "--json"])
+
+    assert status == 1
+    assert {body["target_language"] for body in submitted} == {"ja", "ko", "es"}
+    assert all(body["source_language"] == "zh" and body["input_video"] == submitted[0]["input_video"]
+               for body in submitted)
+    done = json.loads(capsys.readouterr().out.splitlines()[-1])
+    ja, ko, es = done["result"]["items"]
+    assert done["success"] is False
+    assert ja["task_id"] == "task-ja" and ko["task_id"] == "task-ko"
+    assert es == {"target_language": "es", "status": "NOT_ACCEPTED",
+                  "error": {"status_code": 409, "message": "Active task limit reached"}}
+    assert {path.name for path in output.iterdir()} == {"clip-ja.mp4", "clip-ko.mp4"}
+
+
+def test_invalid_dubbing_language_rejects_entire_list_before_submitting(account, monkeypatch, capsys):
+    def request(self, method, path, **kwargs):
+        assert path == "/api/v1/model/specs"
+        return {"specs": [{"parameters": {"target_language": {"options": ["ja"]}}}]}
+
+    monkeypatch.setattr(LightX2VClient, "_request", request)
+    assert main(["run", "dub/LightDubber", "--target-language", "ja,xx", "--json"]) == 1
+    assert "Unsupported target languages: xx" in json.loads(capsys.readouterr().out)["message"]

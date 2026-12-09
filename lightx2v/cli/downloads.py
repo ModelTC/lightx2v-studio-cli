@@ -1,6 +1,7 @@
 """Authenticated origin requests and credential-free external media delivery."""
 from __future__ import annotations
 import hashlib
+import time
 from urllib.parse import urljoin, urlsplit
 import httpx
 
@@ -15,16 +16,20 @@ def stream_original(config, url, destination):
                 raise ValueError('Invalid download URL')
             same=(target.scheme,target.netloc)==(origin.scheme,origin.netloc)
             headers={'Authorization':'Bearer '+config.api_key} if same else {}
-            with downloader.stream('GET',url,headers=headers) as response:
-                if response.status_code in {301,302,303,307,308}:
-                    following=urljoin(url,response.headers['location'])
-                    if target.scheme=='https' and urlsplit(following).scheme!='https':
-                        raise ValueError('Insecure download redirect')
-                    url=following
-                    continue
-                response.raise_for_status()
-                digest=hashlib.sha256();size=0
-                for chunk in response.iter_bytes():
-                    destination.write(chunk);digest.update(chunk);size+=len(chunk)
-                return {'sha256':digest.hexdigest(),'size':size}
+            for attempt in range(5):
+                with downloader.stream('GET',url,headers=headers) as response:
+                    if same and response.status_code == 429 and attempt < 4:
+                        time.sleep(0.05 * (attempt + 1))
+                        continue
+                    if response.status_code in {301,302,303,307,308}:
+                        following=urljoin(url,response.headers['location'])
+                        if target.scheme=='https' and urlsplit(following).scheme!='https':
+                            raise ValueError('Insecure download redirect')
+                        url=following
+                        break
+                    response.raise_for_status()
+                    digest=hashlib.sha256();size=0
+                    for chunk in response.iter_bytes():
+                        destination.write(chunk);digest.update(chunk);size+=len(chunk)
+                    return {'sha256':digest.hexdigest(),'size':size}
     raise ValueError('Too many download redirects')

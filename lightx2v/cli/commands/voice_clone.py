@@ -34,6 +34,8 @@ def add_parser(subparsers: argparse._SubParsersAction) -> None:
     list_cmd.set_defaults(handler=handle_list)
 
     tts = nested.add_parser("tts", help="Generate speech with a cloned voice")
+    tts.add_argument("--quote", action="store_true", help="Show the speech estimate without generating audio")
+    tts.add_argument("--operation-id", help="Reuse this ID when retrying the same synthesis")
     tts.add_argument("--text", required=True, help="Text to synthesize")
     tts.add_argument("--speaker-id", required=True, help="Cloned voice speaker ID")
     tts.add_argument("--style", default="正常", help="Speaking style (default: 正常)")
@@ -122,7 +124,14 @@ def handle_tts(args: argparse.Namespace) -> int:
             "pitch": args.pitch,
             "language": args.language,
         }
-        content, content_type = client.generate_voice_clone_tts(body)
+        if args.quote:
+            print(json.dumps(client.quote_speech(body["text"]), ensure_ascii=False))
+            return 0
+        from uuid import uuid4
+        import sys
+        operation_id = args.operation_id or uuid4().hex
+        print(f"Speech operation ID: {operation_id}", file=sys.stderr)
+        content, content_type = client.generate_voice_clone_tts(body, operation_id=operation_id)
         out = Path(args.output)
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_bytes(content)
