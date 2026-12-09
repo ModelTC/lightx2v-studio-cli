@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import mimetypes
 import sys
 import time
 from collections.abc import Iterator
@@ -49,12 +50,16 @@ class LightX2VClient:
     def __exit__(self, *args: object) -> None:
         self.close()
 
-    def _request(self, method: str, path: str, *, json: dict | None = None, params: dict | None = None) -> Any:
+    def _request(
+        self, method: str, path: str, *, json: dict | None = None,
+        params: dict | None = None, timeout: float | None = None,
+    ) -> Any:
         last_error: ApiError | None = None
-        for attempt in range(5):
-            response = self._client.request(method, path, json=json, params=params)
+        for attempt in range(1 if timeout is not None else 5):
+            request_options = {} if timeout is None else {"timeout": timeout}
+            response = self._client.request(method, path, json=json, params=params, **request_options)
             self._update_checker.observe_headers(response.headers)
-            if response.status_code == 429 and attempt < 4:
+            if response.status_code == 429 and timeout is None and attempt < 4:
                 time.sleep(0.05 * (attempt + 1))
                 continue
             if response.is_success:
@@ -115,8 +120,10 @@ class LightX2VClient:
     def query(self, task_id: str) -> dict:
         return self._request("GET", "/api/v1/task/query", params={"task_id": task_id})
 
-    def result_url(self, task_id: str, name: str) -> dict:
-        return self._request("GET", "/api/v1/task/result_url", params={"task_id": task_id, "name": name})
+    def result_url(self, task_id: str, name: str, *, timeout: float | None = None) -> dict:
+        return self._request(
+            "GET", "/api/v1/task/result_url", params={"task_id": task_id, "name": name}, timeout=timeout,
+        )
 
     def list_tasks(
         self,
@@ -163,7 +170,10 @@ class LightX2VClient:
                 "User-Agent": f"lightx2v-cli/{__version__}",
             },
         ) as multipart_client:
-            files = {"file": (path.name, audio, "application/octet-stream")}
+            mime_type = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
+            if path.suffix.lower() == ".m4a":
+                mime_type = "audio/mp4"
+            files = {"file": (path.name, audio, mime_type)}
             data = {"text": text} if text else None
             response = multipart_client.post(
                 "/api/v1/voice/clone",

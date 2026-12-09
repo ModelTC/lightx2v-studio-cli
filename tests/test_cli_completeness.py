@@ -166,3 +166,60 @@ def test_missing_required_prompt_remains_a_server_validation_failure(account,mon
     monkeypatch.setattr(LightX2VClient,"query",lambda *a,**kw:pytest.fail("Rejected task must not be polled"))
     assert main(["run","t2i/Qwen-Image-2512","--no-download","--json"])==1
     assert "prompt_required" in capsys.readouterr().out
+
+
+@pytest.mark.skipif(not (shutil.which('ffmpeg') and shutil.which('ffprobe')),reason='video metadata test needs FFmpeg')
+def test_video_quote_uses_container_duration_when_audio_is_longer(tmp_path):
+    video=tmp_path/'audio-tail.mp4'
+    subprocess.run(['ffmpeg','-v','error','-f','lavfi','-i','color=size=64x48:rate=10:duration=1',
+                    '-f','lavfi','-i','sine=frequency=440:duration=1.5','-c:v','mpeg4','-c:a','aac',str(video)],
+                   check=True,capture_output=True)
+    actual=json.loads(subprocess.run(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(video)],
+                                    check=True,capture_output=True).stdout)
+    stream=next(s for s in actual['streams'] if s['codec_type']=='video')
+    container_duration=float(actual['format']['duration'])
+    assert container_duration>float(stream['duration'])
+    quote=build_quote_body({'task':'animate','input_video':{}},argparse.Namespace(video=str(video)))
+    assert quote['input_meta']['video']['duration_seconds']==pytest.approx(container_duration)
+    assert 'input_video' not in quote
+
+
+@pytest.mark.parametrize('suffix,allowed_types', [
+    ('.mp3', {'audio/mpeg'}),
+    ('.wav', {'audio/wav', 'audio/x-wav'}),
+    ('.m4a', {'audio/mp4', 'audio/x-m4a'}),
+])
+def test_voice_clone_upload_preserves_audio_content_type_and_bytes(
+    tmp_path, monkeypatch, suffix, allowed_types,
+):
+    from lightx2v.cli.config import CliConfig
+
+    reference = tmp_path / ('reference' + suffix)
+    original = b'original-audio-bytes-without-reencoding'
+    reference.write_bytes(original)
+    captured = []
+    original_client = httpx.Client
+
+    def serve(request):
+        assert request.method == 'POST'
+        assert request.url.path == '/api/v1/voice/clone'
+        captured.append((request.headers, request.read()))
+        return httpx.Response(200, json={'speaker_id': 'qa-created-voice'})
+
+    def make_client(*args, **kwargs):
+        return original_client(*args, **kwargs, transport=httpx.MockTransport(serve))
+
+    monkeypatch.setattr(httpx, 'Client', make_client)
+    with LightX2VClient(CliConfig('https://api.example.test', 'synthetic-test-key'),
+                       notify_updates=False) as client:
+        result = client.create_voice_clone(reference, text='原台词')
+
+    assert result == {'speaker_id': 'qa-created-voice'}
+    assert len(captured) == 1
+    headers, multipart = captured[0]
+    assert headers['content-type'].startswith('multipart/form-data; boundary=')
+    assert any(('Content-Type: ' + mime).encode() in multipart for mime in allowed_types)
+    assert b'Content-Type: application/octet-stream' not in multipart
+    assert original in multipart
+    assert '原台词'.encode() in multipart
+    assert reference.read_bytes() == original

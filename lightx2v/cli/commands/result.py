@@ -12,7 +12,7 @@ from lightx2v.cli.output import infer_output_name
 def add_parser(subparsers: argparse._SubParsersAction) -> None:
     parser = subparsers.add_parser("result", help="Get result download URL for a succeeded task")
     add_task_id_arg(parser)
-    parser.add_argument("--name", help="Output name: output_video or output_image (auto-detect if omitted)")
+    parser.add_argument("--name", help="Output name: output_video, output_image, or output_audio (auto-detect if omitted)")
     parser.add_argument("-o", "--output", help="Download to this file path")
     add_json_flag(parser)
     add_quiet_flag(parser)
@@ -32,6 +32,8 @@ def handle(args: argparse.Namespace) -> int:
                 name = "output_image"
             elif "output_video" in outputs:
                 name = "output_video"
+            elif "output_audio" in outputs:
+                name = "output_audio"
             else:
                 name = infer_output_name(task.get("task_type", ""), task.get("params"))
         result = client.result_url(args.task_id, name)

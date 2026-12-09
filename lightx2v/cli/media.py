@@ -30,7 +30,8 @@ def probe_local_media(path: str, kind: str) -> dict:
             raise ValueError('Cannot determine local image/video dimensions')
         result.update(width=width,height=height)
     if kind in ('video','audio'):
-        try:duration=float(stream.get('duration') or data.get('format',{}).get('duration') or 0)
+        # Submission billing probes the container duration, including an audio tail.
+        try:duration=float(data.get('format',{}).get('duration') or stream.get('duration') or 0)
         except (TypeError,ValueError):duration=0
         if not math.isfinite(duration) or duration<=0:raise ValueError('Cannot determine local audio/video duration')
         result['duration_seconds']=duration

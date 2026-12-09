@@ -2,7 +2,7 @@
 
 **把创作需求交给 Agent，也可以用终端精确控制每一步。**
 
-适用版本：CLI 0.3.4 · 内容更新：2026-12-08 · 文档修订：2026-12-08-r2。命名说明：从 0.3.4 起统一使用 canvas；旧入口（workflow）和旧画布选择参数仅保留隐藏兼容，帮助、补全与示例均推荐 canvas。API 响应中的 workflow_id 仍是后端画布标识。
+适用版本：CLI 0.3.4 · 内容更新：2026-12-08 · 文档修订：2026-12-08-r4。命名说明：从 0.3.4 起统一使用 canvas；旧入口（workflow）和旧画布选择参数仅保留隐藏兼容，帮助、补全与示例均推荐 canvas。API 响应中的 workflow_id 仍是后端画布标识。
 
 > **新版发布前说明**：本教程按 0.3.4 完整能力编写。浏览器授权和公共画布功能需要新版 CLI 与兼容服务共同支持。开发服务本轮已完成浏览器授权及部分真实生成、查询、下载与复用验收，完整 E2E 仍未完成；本轮未发布新版安装包，公网安装及公共画布入口尚未重新验收。正式使用前请先检查版本和 `doctor`；不要把成功安装旧版当作新版已可用。具体核验范围见文末。
 
@@ -391,7 +391,7 @@ lightx2v list --status SUCCEED --page 1 --page-size 20 --json
 lightx2v result TASK_ID -o ./output/recovered-result.png
 ```
 
-`query` 查询一次状态；`result` 获取成功任务的结果，省略 `-o` 时只取地址。需要明确输出类型时使用 `--name`，其值必须对应当前任务的输出名称。
+`query` 查询一次状态；`result` 获取成功任务的结果，省略 `-o` 时只取地址。需要明确输出类型时使用 `--name`，其值必须对应当前任务的输出名称。 自动识别会优先检查任务实际返回的 `output_image`、`output_video`、`output_audio`；音频结果可显式使用 `lightx2v result AUDIO_TASK_ID --name output_audio -o PATH`，文件扩展名应与实际原件格式一致。音频自动识别修复已在 0.3.4 工作树真实回归，尚未发包；飞书仍只核验到 r1，r2/r3 内容待同步并重新打开检查。
 
 | 目的 | 命令 | 注意 |
 | --- | --- | --- |
@@ -831,6 +831,8 @@ lightx2v canvas script select-output --input @selection.json \
 
 带本地 `--image`／`--video`／`--audio` 报价时，CLI 使用 FFmpeg 的 `ffprobe` 读取真实尺寸和时长，报价请求只发送 `input_meta`，不发送素材正文。生成提交仍使用原素材，模型限制和价格由服务端检查。请在系统中安装 FFmpeg 并确保 `ffprobe` 在 PATH 中；CLI 不会自动安装系统程序。
 
+2026-12-08 工作树修复：本地视频／音频报价优先使用容器时长，与服务端提交时的探测口径一致，避免音轨尾部比画面更长时低估时长。没有容器时长时仍回退到对应流时长。此改动尚未发布安装包；飞书教程尚未同步。
+
 若已知准确元信息，可通过 `--input` 显式提供，例如 `{"input_meta":{"image":{"width":640,"height":480},"audio_seconds":2}}`。显式元信息优先；服务端执行仍检查实际素材。URL、持久素材引用、原始 base64 或尾帧通过 `--input` 提供时，也应提供对应元信息；CLI 不会下载远程素材来猜测尺寸和时长。无法读取元信息时会在提交前停止，不重试生成。
 
 断网／连接超时会返回非零退出码；`--json` 下提供 `code=connection_unavailable`，不会输出 traceback。连接失败不代表生成请求一定未接收，继续使用原任务或操作身份查询，不盲目重新提交付费任务。
@@ -1044,3 +1046,18 @@ lightx2v canvas run CANVAS_ID --mode single --node-id DOCUMENT_ID --intent gener
 CLI wheel 包含同版本 Skill；安装脚本和 CLI update 同步安装，直接 pip／pipx 安装后用 skill install。新版尚未公开发布。本修订为仓库与飞书教程的统一同步基准。
 
 本次 0.3.4 候选源码及全新虚拟环境安装的 wheel 均通过 111 项测试；wheel／源码包包含对应 Skill 和参考文件，未包含凭据及操作日志。安装包已从源码目录之外验证 Skill 安装、版本和依赖完整性。本次未进行真实登录、付费生成、公开版本发布或生产部署；Windows／macOS 安装仍需发布前验收。
+
+### 2026-12-08 音频结果自动识别修复（r3）
+
+`result` 对只有 `output_audio` 的成功任务使用真实音频输出，不再回退请求不存在的 `output_video`。图片／视频原有优先级和显式 `--name` 保持不变。新增回归修复前 3 失败、4 通过，修复后连同相邻 CLI 检查共 27 通过；真实已编辑音频下载与网页原件 SHA 一致。工作树修复不等于公开软件发布；飞书 r3 尚未同步，不能把 r1 的历史核验继承为 r3 通过。
+
+
+### 2026-12-08 克隆参考音频上传修复（r4）
+
+`voice-clone create reference.mp3 --save-name "QA voice"` 根据参考文件扩展名声明音频 MIME 类型，不再把已知音频作为 `application/octet-stream` 上传。M4A 固定声明为 `audio/mp4`，避免系统 MIME 数据库差异；参考文件字节、认证方式和命令参数保持原样。未知类型仍交服务端校验，不把任意文件伪装成有效音频。
+
+本修复属于 CLI 0.3.4 开发候选工作树，尚未发包。飞书教程未同步到 r4；r2/r3 的待同步项仍保留。现有克隆 HTTP 接口已按用户确认纳入开发服务的公开 OpenAPI 与中英文 Voice API 指南，涵盖创建、分析、保存、查询、合成、重命名、试听及删除。创建固定使用服务端选择的 Fish S2，不能传 provider 切换供应商；参考音频 language 默认 auto。文档部署不等于 CLI 新版发包或飞书同步。
+
+### 2026-12-09 数字人字幕交付候选版
+
+在数字人任务中用 `run` 提交 `caption_config.enabled: true` 时，CLI 会等待字幕版就绪再返回链接或保存视频。字幕等待也计入原 `--timeout`。如果超时，请保留任务 ID，之后可用 `lightx2v result <task_id> --name subtitle_output_video` 获取字幕版。
