@@ -17,6 +17,18 @@ def test_workflow_runtime_commands_are_registered():
     )
 
 
+def test_document_intent_is_shared_by_run_and_quote():
+    from lightx2v.cli.commands.workflow import _run_body
+    parser = build_parser()
+    for command in ('run', 'quote'):
+        args = parser.parse_args(['canvas', command, 'wf-1', '--mode', 'single',
+                                 '--node-id', 'document', '--intent', 'generate-document'])
+        assert _run_body(args)['intent'] == 'generate-document'
+        assert _run_body(args)['node_ids'] == ['document']
+    ordinary = parser.parse_args(['canvas', 'run', 'wf-1'])
+    assert 'intent' not in _run_body(ordinary)
+
+
 def test_workflow_runtime_client_builds_public_contract_requests():
     client = LightX2VClient(CliConfig(base_url="https://example.test", api_key="apikey_test"))
     calls = []

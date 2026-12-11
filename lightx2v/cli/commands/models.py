@@ -11,10 +11,18 @@ from lightx2v.cli.config import resolve_config
 def add_parser(subparsers: argparse._SubParsersAction) -> None:
     parser = subparsers.add_parser("models", help="List available models")
     parser.add_argument("--json", action="store_true", help="Output raw JSON")
+    parser.add_argument("--task", help="Read live model specifications for this task")
+    parser.add_argument("--model-cls", help="Filter specifications by model (requires --task)")
+    parser.add_argument("--stage", help="Filter specifications by stage (requires --task)")
     parser.set_defaults(handler=handle)
 
 
 def handle(args: argparse.Namespace) -> int:
+    if (args.model_cls or args.stage) and not args.task:
+        error={"ok":False,"code":"invalid_arguments","message":"--model-cls and --stage require --task"}
+        if args.json:print(json.dumps(error))
+        else:print(error['message'],file=sys.stderr)
+        return 2
     try:
         config = resolve_config()
     except Exception as exc:
@@ -22,13 +30,14 @@ def handle(args: argparse.Namespace) -> int:
         return 1
 
     try:
-        with LightX2VClient(config, notify_updates=not args.json) as client:
-            data = client.list_models()
+        with LightX2VClient(config, json_mode=args.json) as client:
+            data = client.model_specs(args.task,model_cls=args.model_cls,stage=args.stage) if args.task else client.list_models()
     except ApiError as exc:
-        print(f"Error [{exc.status_code}]: {exc.message}", file=sys.stderr)
+        if args.json:print(json.dumps({"ok":False,"http_status":exc.status_code,"error":getattr(exc,'payload',None) or exc.message},ensure_ascii=False))
+        else:print(f"Error [{exc.status_code}]: {exc.message}", file=sys.stderr)
         return 1
 
-    if args.json:
+    if args.json or args.task:
         print(json.dumps(data, indent=2, ensure_ascii=False))
         return 0
 

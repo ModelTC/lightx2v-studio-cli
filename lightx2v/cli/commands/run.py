@@ -7,12 +7,14 @@ import time
 from pathlib import Path
 from typing import Any
 
+import httpx
+
 from lightx2v.cli.client import ApiError, LightX2VClient
 from lightx2v.cli.common_args import add_json_flag, add_quiet_flag
 from lightx2v.cli.config import resolve_config
 from lightx2v.cli.console import CliConsole, Spinner
 from lightx2v.cli.json_util import load_json_arg
-from lightx2v.cli.media import file_to_base64_input
+from lightx2v.cli.media import file_to_base64_input, build_quote_body
 from lightx2v.cli.output import default_output_path, infer_output_name
 from lightx2v.cli.payload import add_run_convenience_flags, apply_convenience_flags
 
@@ -70,10 +72,40 @@ def build_submit_body(args: argparse.Namespace) -> dict[str, Any]:
     if args.audio:
         body["input_audio"] = file_to_base64_input(args.audio)
 
-    if "prompt" not in body:
-        raise ValueError("prompt is required; pass --prompt or include it in --input JSON")
+    # Required parameters depend on the resolved server model specification.
+    # Restoration and optional-prompt models must not need a dummy prompt.
 
     return body
+
+
+
+CAPTION_OUTPUT = "subtitle_output_video"
+
+
+def _wait_for_caption(client, task_id: str, deadline: float, interval: float) -> dict:
+    while (remaining := deadline - time.monotonic()) > 0:
+        try:
+            return client.result_url(task_id, CAPTION_OUTPUT, timeout=remaining)
+        except httpx.TimeoutException:
+            pass
+        except ApiError as exc:
+            payload = getattr(exc, "payload", None)
+            pending = isinstance(payload, dict) and payload.get("code") == "caption_pending"
+            legacy_missing = exc.status_code == 404 and exc.message == (
+                f"Postprocess caption_render not found for task {task_id}"
+            )
+            legacy_active = exc.status_code == 400 and exc.message in {
+                f"Postprocess caption_render is not finished (status={status})"
+                for status in ("CREATED", "PENDING", "RUNNING")
+            }
+            if not (pending or legacy_missing or legacy_active or exc.status_code == 429):
+                raise
+        time.sleep(max(0, min(interval, deadline - time.monotonic())))
+    raise ApiError(
+        408,
+        f"Timed out waiting for captions for task {task_id}. "
+        f"Retrieve them when ready with: lightx2v result {task_id} --name {CAPTION_OUTPUT}",
+    )
 
 
 def handle(args: argparse.Namespace) -> int:
@@ -81,6 +113,9 @@ def handle(args: argparse.Namespace) -> int:
     try:
         config = resolve_config()
         body = build_submit_body(args)
+        quote_body = build_quote_body(body,args) if args.quote else None
+        # input_meta describes a quote; submission validates the actual media.
+        body.pop('input_meta',None)
     except Exception as exc:
         if args.json:
             print(json.dumps({"type": "error", "message": str(exc)}, ensure_ascii=False))
@@ -90,9 +125,9 @@ def handle(args: argparse.Namespace) -> int:
 
     task = body["task"]
     try:
-        with LightX2VClient(config, notify_updates=not args.json and not args.quiet) as client:
+        with LightX2VClient(config, notify_updates=not args.quiet, json_mode=args.json) as client:
             if args.quote:
-                quote = client.quote(body)
+                quote = client.quote(quote_body)
                 credits = quote.get("quoted_credits")
                 console.event("quote", quoted_credits=credits)
                 console.println(f"quoted_credits: {credits}")
@@ -106,13 +141,13 @@ def handle(args: argparse.Namespace) -> int:
             console.event("submit", task_id=task_id, quoted_credits=quoted)
             console.println(f"task_id: {task_id}")
             if quoted is not None:
-                console.println(f"quoted_credits: {quoted} (API channel is 2x web pricing)")
+                console.println(f"quoted_credits: {quoted}")
 
-            deadline = time.time() + args.timeout
+            deadline = time.monotonic() + args.timeout
             final: dict[str, Any] | None = None
             use_spinner = not args.json and not args.quiet and not args.no_spinner
 
-            while time.time() < deadline:
+            while time.monotonic() < deadline:
                 if use_spinner:
                     with Spinner("Waiting for task"):
                         data = client.query(task_id)
@@ -138,8 +173,13 @@ def handle(args: argparse.Namespace) -> int:
                 console.println("Error: timed out waiting for task completion")
                 return 1
 
-            output_name = infer_output_name(task, body)
-            result = client.result_url(task_id, output_name)
+            caption_config = body.get("caption_config")
+            if task == "s2v" and isinstance(caption_config, dict) and caption_config.get("enabled") is True:
+                output_name = CAPTION_OUTPUT
+                result = _wait_for_caption(client, task_id, deadline, max(args.poll_interval, 0.05))
+            else:
+                output_name = infer_output_name(task, body)
+                result = client.result_url(task_id, output_name)
             url = result.get("url")
             if not url:
                 console.println("Error: result_url response missing url")

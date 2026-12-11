@@ -72,7 +72,7 @@ class UpdateChecker:
         except ValueError:
             return
 
-    def consume_notice(self) -> str | None:
+    def consume_update(self) -> dict[str, Any] | None:
         if not self.enabled or self._consumed or not self._latest_version:
             return None
         self._consumed = True
@@ -85,15 +85,18 @@ class UpdateChecker:
             and compare_versions(self.current_version, self._minimum_version) < 0
         )
         self._save_state(now)
-        if incompatible:
-            return (
-                f"Your LightX2V CLI {self.current_version} may be incompatible with the current API. "
-                f"Version {self._latest_version} is available.\nUpdate: lightx2v update"
-            )
-        return (
-            f"New LightX2V CLI version available: {self._latest_version} "
-            f"(current: {self.current_version})\nUpdate: lightx2v update"
-        )
+        return {
+            "type": "update_available",
+            "current_version": self.current_version,
+            "latest_version": self._latest_version,
+            "minimum_version": self._minimum_version or None,
+            "requires_update": incompatible,
+            "update_command": "lightx2v update",
+        }
+
+    def consume_notice(self) -> str | None:
+        update = self.consume_update()
+        return format_update_notice(update) if update else None
 
     def _notified_recently(self, now: datetime) -> bool:
         try:
@@ -126,3 +129,15 @@ class UpdateChecker:
             )
         except OSError:
             pass
+
+
+def format_update_notice(update: Mapping[str, Any]) -> str:
+    if update["requires_update"]:
+        return (
+            f"Your LightX2V CLI {update['current_version']} may be incompatible with the current API. "
+            f"Version {update['latest_version']} is available.\nUpdate: {update['update_command']}"
+        )
+    return (
+        f"New LightX2V CLI version available: {update['latest_version']} "
+        f"(current: {update['current_version']})\nUpdate: {update['update_command']}"
+    )
