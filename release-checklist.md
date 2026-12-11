@@ -27,7 +27,7 @@ If the new release cannot be installed or breaks compatibility, restore the prev
 
 ## Current status
 
-Source preparation and local build/tests are distinct from public publication. Public source availability, clean public install/update, real-account login, Windows/macOS testing and Feishu synchronization require their own evidence. The server must continue declaring the actually released version until those publication prerequisites are met.
+Source preparation and local build/tests are distinct from public publication. Source PR #2 was squash-merged into main at `3b6cfd2`; Chinese/Feishu guide revision 2026-12-11-r5 was synchronized and reopened (evidence below). Clean public install/update, target-service real-account login and Windows/macOS testing still require their own evidence. The server must continue declaring the actually released version until those publication prerequisites are met.
 
 ## Bundled Skill PR preparation (2026-12-08)
 
@@ -42,12 +42,12 @@ Source preparation and local build/tests are distinct from public publication. P
 - Wheel and sdist built successfully, including a wheel rebuilt from the sdist. Bundled Skill and generation reference match their source bytes; private configuration and journals are excluded.
 - Offline Skill installation, version output, dependency integrity and Skill validation passed. Real-account authorization, paid generation, public install/update and Windows/macOS acceptance were not exercised in this verification.
 
-Reference migration r2 adds voice/TTS and multi-person S2V guidance only; multi-keyframe expansion and legacy workflow/direct-HTTP guides are excluded. The canonical Feishu sync evidence applies to r1, not these r2 additions; synchronize the changed tutorial paragraph while preserving native table layout before release.
+Reference migration r2 adds voice/TTS and multi-person S2V guidance only; multi-keyframe expansion and legacy workflow/direct-HTTP guides are excluded. The r2 guide additions are now included in synchronized revision 2026-12-11-r5; the original r1 evidence remains a historical snapshot.
 
-Audio result detection r3: the CLI worktree now selects `output_audio` for audio-only task results. Chinese guide revision r3 and matching English guidance are prepared; 27 focused/adjacent tests and a real WAV download passed. Public package publication and Feishu r2/r3 synchronization remain pending; r1 cloud evidence does not cover this change.
+Audio result detection r3: the CLI worktree now selects `output_audio` for audio-only task results. Chinese guide revision r3 and matching English guidance are prepared; 27 focused/adjacent tests and a real WAV download passed. Public package publication remains separate; the r3 instructions are included in synchronized revision 2026-12-11-r5.
 
 
-- 2026-12-08 pending release: local media quotes now prefer container duration, matching server submission metadata for video with an audio tail. A real FFmpeg regression reproduces the old underquote. Verify live quote vs submission, run CLI tests, and synchronize/reopen the Feishu tutorial before release; worktree changes are not a published package.
+- 2026-12-08 pending release: local media quotes now prefer container duration, matching server submission metadata for video with an audio tail. A real FFmpeg regression reproduces the old underquote. The duration explanation is included in synchronized revision 2026-12-11-r5. Verify live quote vs submission before release; source changes are not a published package.
 
 
 ## Pending r4 clone-upload fix
@@ -55,4 +55,12 @@ Audio result detection r3: the CLI worktree now selects `output_audio` for audio
 - Candidate source uses audio MIME types for clone reference multipart uploads and normalizes M4A to `audio/mp4`; it does not transcode or alter authentication.
 - Verify MP3, WAV and M4A create/save/list/synthesize/download/delete using only QA clones; check other saved clone IDs remain present and originals stay unchanged.
 - Include the serialized multipart regression and full CLI suite in the release evidence.
-- Feishu r4 is not synchronized. Preserve pending r2/r3 documentation items. Existing clone HTTP endpoints are approved for public documentation and are included in the development OpenAPI; verify the target release serves these paths and current provider/language contracts before declaring documentation complete.
+- The r2/r3/r4 guide changes are included in synchronized revision 2026-12-11-r5. Existing clone HTTP endpoints are approved for public documentation and are included in the development OpenAPI; verify the target release serves these paths and current provider/language contracts before declaring documentation complete.
+
+
+## Tutorial synchronization (2026-12-11, r5)
+
+- Updated the canonical Chinese guide and original Feishu tutorial at https://my.feishu.cn/wiki/P7e4wqY1uie5kAklYlncbxckn8b to `2026-12-11-r5`, applicable CLI version `0.3.4`. Removed internal QA/release diaries from the public tutorial; release prerequisites remain in this checklist. Audio result selection, reference-audio formats, caption delivery and duration quoting are explained in the relevant usage sections.
+- Removed a duplicate full r1 tutorial from the Feishu document. After cloud save, reopened and traversed the full document. Normalizing whitespace/zero-width editor markers, its complete 28,120-character text matches the canonical Markdown rendering. Preserved all 10 native tables and 67 native code blocks; checked the opening, table layouts, changed sections and final chapter in the browser.
+- The four audio/caption result and text-regeneration command examples parse against the current CLI without sending requests. Existing fenced command examples and Markdown tables are unchanged. This is documentation verification, not real generation or OS acceptance.
+- No new tag, PyPI package, release policy or production deployment was made. Public install/update, Windows/macOS and complete generation acceptance remain separate. Video dubbing / Seed Audio PR #3 is still separate.

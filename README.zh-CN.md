@@ -2,9 +2,9 @@
 
 **把创作需求交给 Agent，也可以用终端精确控制每一步。**
 
-适用版本：CLI 0.3.4 · 内容更新：2026-12-08 · 文档修订：2026-12-08-r4。命名说明：从 0.3.4 起统一使用 canvas；旧入口（workflow）和旧画布选择参数仅保留隐藏兼容，帮助、补全与示例均推荐 canvas。API 响应中的 workflow_id 仍是后端画布标识。
+适用版本：CLI 0.3.4 · 更新：2026-12-11 · 修订：2026-12-11-r5。
 
-> **新版发布前说明**：本教程按 0.3.4 完整能力编写。浏览器授权和公共画布功能需要新版 CLI 与兼容服务共同支持。开发服务本轮已完成浏览器授权及部分真实生成、查询、下载与复用验收，完整 E2E 仍未完成；本轮未发布新版安装包，公网安装及公共画布入口尚未重新验收。正式使用前请先检查版本和 `doctor`；不要把成功安装旧版当作新版已可用。具体核验范围见文末。
+> 使用前先完成安装与登录，再运行 `lightx2v models` 和 `lightx2v doctor`，确认模型与画布权限。
 
 [平台](https://x2v.light-ai.top) · [CLI 仓库](https://github.com/ModelTC/lightx2v-studio-cli) · [API 文档](https://x2v.light-ai.top/api-docs) · [OpenAPI](https://x2v.light-ai.top/openapi.json) · [飞书教程](https://my.feishu.cn/wiki/P7e4wqY1uie5kAklYlncbxckn8b)
 
@@ -131,14 +131,14 @@ lightx2v --version
 
 这是官方 Git 安装方式加上隔离环境。不要使用 `sudo pip` 绕过系统 Python 的管理限制。
 
-Windows 可采用 Python 虚拟环境和同一 Git 安装来源；本轮尚未在 Windows 实机验证，不把它标为已验证路径。本仓库未提供即梦那样的专用 PowerShell / CMD 安装器。
+Windows 请使用 Python 虚拟环境和上述 Git 安装来源，将 Bash 多行命令改为 PowerShell 单行命令。
 
 ```bash
 lightx2v update
 lightx2v --version
 ```
 
-更新后再次检查版本和帮助。更新不保证尚未发布的能力已经可用；正式安装来源发布新版前，仍会安装当前公开版本。
+更新后运行 `lightx2v --version` 和 `lightx2v --help`，确认实际执行的版本及所需命令。
 
 更新提醒覆盖模型、任务和画布命令，复用业务请求的服务端版本响应头，不额外请求版本服务。连接到声明了更高版本的服务后，同一已安装版本／目标版本最多每 24 小时提示一次；不运行 CLI 或服务端未宣告新版时，不会主动通知，也不会自动升级。
 
@@ -148,7 +148,7 @@ lightx2v --version
 {"type":"update_available","current_version":"0.3.4","latest_version":"0.4.0","minimum_version":null,"requires_update":false,"update_command":"lightx2v update"}
 ```
 
-`requires_update=true` 表示当前版本低于服务声明的最低兼容版本，是兼容性提示，不会替代实际 API 错误或改变退出码。收到通知后先向用户报告，再按其更新安排执行；升级后核对 `lightx2v --version`。`lightx2v update` 需要 Bash，Windows 无 Bash 时按原安装方式通过 pip／pipx 更新。开发测试包应使用提供者的新 wheel 重新安装，不能用公开更新命令替代未发布测试包。发布顺序和核验清单见 [发布检查清单](release-checklist.md)。
+`requires_update=true` 表示当前版本低于服务要求的最低版本。收到通知后，Agent 应向用户说明，再按用户安排更新；通知本身不改变退出码。`lightx2v update` 需要 Bash，Windows 无 Bash 时按原安装方式通过 pip／pipx 更新。
 
 
 ### 3.2 浏览器授权
@@ -205,7 +205,7 @@ lightx2v doctor --json
 
 检查 `protocol` 是否为 `public-canvas-v1`，并区分 `supported`、`enabled`、`account_allowed` 和 `new_operations_allowed`。服务有代码、服务已启用、账户允许使用，是不同条件。
 
-公共画布需要兼容后端和账户 Canvas 权益。自检返回 404、协议不可用或权限不足时，先解决服务版本或权限；不要靠复制网页 Cookie 绕过限制。外部 CLI 操作公共画布不依赖网页小光聊天会话或 Agent Worker。
+公共画布需要服务支持并授予账户 Canvas 权益。自检返回 404、协议不可用或权限不足时，检查目标服务版本和账户权限。
 
 ### 3.6 安装 Agent Skill
 
@@ -217,7 +217,7 @@ lightx2v skill install
 lightx2v skill install --dir ~/.codex/skills --json
 ```
 
-安装脚本和 `lightx2v update` 会同时同步 CLI 随包 Skill；直接用 pip／pipx 安装或升级后执行上面的命令。默认目录为 `~/.agents/skills/lightx2v-canvas`，也可用 `LIGHTX2V_SKILL_DIR` 指定 Skills 根目录。无需另装公开 Skills 仓库。同步不联网、不登录、不生成，也不修改凭据；检测到本地 Skill 改动时保留原目录并报错。按目标 Agent 的 Skill 加载规则启用。内容参考仓库内的 [Canvas Skill](https://github.com/ModelTC/lightx2v-studio-cli/blob/main/skills/lightx2v-canvas/SKILL.md)；该链接随新版代码发布后可用。Skill 提供流程指导，实际模型、参数与 Script 字段仍查实时能力。 配套参考补充了内置 TTS／克隆音色的参数与恢复，以及多人数字人的遮罩、分角色音轨和人物声音对应确认；不包含旧版 workflow API／节点说明或直接 HTTP 操作指南。
+安装脚本和 `lightx2v update` 会同步安装配套 Skill；直接用 pip／pipx 安装或升级后，执行上面的 `skill install`。默认安装到 `~/.agents/skills/lightx2v-canvas`，可用 `--dir` 或 `LIGHTX2V_SKILL_DIR` 指定 Skills 根目录。检测到本地 Skill 已被修改时，命令会保留原目录并报错。按目标 Agent 的规则加载 [Canvas Skill](https://github.com/ModelTC/lightx2v-studio-cli/blob/main/skills/lightx2v-canvas/SKILL.md)；其中包含 TTS、音色克隆和多人数字人的参考说明，具体参数仍以实时模型能力为准。
 
 ## 4. 图片、视频与音频生成
 
@@ -237,7 +237,7 @@ lightx2v models --task i2v --json
 lightx2v models --task i2v --model-cls MODEL_CLS --stage single_stage --json
 ```
 
-模型约束以服务端结果为准；CLI 不维护另一份模型白名单或默认值。`--model-cls`、`--stage` 需要同时提供 `--task`。画布工具的端口和参数继续查询 `canvas capabilities`。
+模型约束以服务端结果为准。`--model-cls`、`--stage` 需要同时提供 `--task`。画布工具的输入端口和参数用 `canvas capabilities` 查询。
 
 | 参数 | 用途 |
 | --- | --- |
@@ -254,7 +254,7 @@ lightx2v models --task i2v --model-cls MODEL_CLS --stage single_stage --json
 
 额外 JSON 合入请求后，显式便利参数会覆盖对应字段；例如同时提供 JSON 的 `prompt` 和 `--prompt`，以命令行的 `--prompt` 为准。不要让 `--input` 改写目标的 `task` / `model_cls`，造成实际提交与命令表面不一致。
 
-下面是使用方式示例，均需先核对模型可用性；本轮未新提交这些计费任务，不将示例视为效果保证。
+下面示例中的模型、尺寸和时长需要先按当前账户的模型列表核对。执行生成命令可能消耗积分。
 
 ### 4.2 文生图与参考图改图
 
@@ -308,7 +308,7 @@ lightx2v run i2av/MiniMax-H3 \
 
 CLI 只显示接口返回的报价积分，不再写死 API 与网页的价格倍率；实际倍率由服务端当前模型计价规则决定。
 
-视频生成的 `--duration` 使用整数秒（例如 `4`）；CLI 按接口要求发送 JSON 整数，拒绝小数且不会自动取整。`s2v` 报价中的音频时长仍允许小数秒。此修复已在 2026-12-07 的 0.3.4 工作树实测，尚未发布新的安装包。
+视频生成的 `--duration` 使用整数秒，例如 `4`，不支持小数或自动取整。`s2v` 报价中的音频时长可以使用小数秒。
 
 不要把 `--shape` 当作 MiniMax-H3 的清晰度选择。清晰度档位应使用 `--resolution-level`，并按当前模型核对取值。
 
@@ -379,7 +379,7 @@ lightx2v voice-clone tts --speaker-id SPEAKER_ID \
   -o ./output/character-a.wav
 ```
 
-合成支持 `--style`、`--speed`、`--volume`、`--pitch`、`--language`，具体约束查帮助与接口。默认输出 `cloned-voice.wav`。不再需要时才明确执行 `lightx2v voice-clone delete SPEAKER_ID`，不要在普通重试流程中自动删除音色。
+合成支持 `--style`、`--speed`、`--volume`、`--pitch`、`--language`，具体约束查帮助与接口。默认输出 `cloned-voice.wav`。参考音频保留真实文件扩展名，例如 WAV、MP3 或 M4A；CLI 会据此声明上传类型。不再需要时再执行 `lightx2v voice-clone delete SPEAKER_ID`，普通重试不要自动删除音色。
 
 ## 5. 任务管理与结果交付
 
@@ -391,7 +391,9 @@ lightx2v list --status SUCCEED --page 1 --page-size 20 --json
 lightx2v result TASK_ID -o ./output/recovered-result.png
 ```
 
-`query` 查询一次状态；`result` 获取成功任务的结果，省略 `-o` 时只取地址。需要明确输出类型时使用 `--name`，其值必须对应当前任务的输出名称。 自动识别会优先检查任务实际返回的 `output_image`、`output_video`、`output_audio`；音频结果可显式使用 `lightx2v result AUDIO_TASK_ID --name output_audio -o PATH`，文件扩展名应与实际原件格式一致。音频自动识别修复已在 0.3.4 工作树真实回归，尚未发包；飞书仍只核验到 r1，r2/r3 内容待同步并重新打开检查。
+`query` 查询一次状态；`result` 获取成功任务的结果，不传 `-o` 时只返回地址。CLI 按任务实际输出识别图片、视频或音频；需要指定产物时用 `--name`，例如 `lightx2v result AUDIO_TASK_ID --name output_audio -o ./output/audio.wav`。保存时请让扩展名与原件格式一致。
+
+数字人任务启用 `caption_config.enabled: true` 后，`run` 会等待字幕版就绪；等待时间计入 `--timeout`。超时后保留原任务 ID，用 `lightx2v result TASK_ID --name subtitle_output_video -o ./output/subtitled.mp4` 继续获取字幕版。
 
 | 目的 | 命令 | 注意 |
 | --- | --- | --- |
@@ -422,7 +424,7 @@ lightx2v canvas capabilities --json
 
 把创建回执中的画布 ID 填入 `canvas use`。它保存当前项目的服务、账户和画布上下文；换目录或账户后，不要假设仍指向同一张画布。大多数新增便捷命令可以省略当前画布 ID，显式指定时可用 `--canvas-id`。
 
-`canvas create --name` 与旧式 `canvas create --input @workflow.json` 是不同入口：前者是公共创建及操作恢复流程；后者保留旧 JSON 建图语义，不要把二者的幂等保证混为一谈。
+用 `canvas create --name` 创建画布时，请保留 `--operation-id` 和原参数；结果未知时按第 9.3 节恢复。
 
 ### 6.2 上传素材与创建节点
 
@@ -460,7 +462,7 @@ lightx2v canvas node create --tool-id GENERATION_TOOL_ID \
 
 ### 6.3 节点、连接与参考顺序
 
-新建节点时可以直接引用多个已有节点或整个编组。以下参数需要包含此功能的 CLI 和兼容服务，当前为开发工作区版本。
+新建节点时可以引用多个已有节点或整个编组。先用 `canvas capabilities` 确认当前服务支持的引用方式和数量：
 
 ```bash
 lightx2v canvas node create --tool-id video-gen-ref-with-audio --name "下一镜" \
@@ -500,7 +502,7 @@ lightx2v canvas reorder-inputs TARGET_NODE_ID \
 
 #### 提示词引用、管道与当前画布
 
-以下命令需要包含此功能的 CLI 和兼容服务，当前为开发工作区版本。
+以下命令用于提示词引用、管道输入和当前画布操作：
 
 ```bash
 lightx2v canvas node create --tool-id video-gen-ref-with-audio --name "下一镜" --from-node CHARACTER_NODE_ID --prompt '让 @"人物参考" 从画面左侧入镜。' --operation-id prompt-shot-001 --json
@@ -565,7 +567,7 @@ lightx2v canvas edit --input @ops.json \
 }
 ```
 
-编辑请求使用统一的 `POST /api/v1/workflow/{workflow_id}/edit`，CLI 自动附加 `kind: "intent"`。命令和已有操作日志不变；此开发版本需要同步升级后的后端，旧 `/public/edit` 已移除。
+批量编辑使用服务返回的 `capabilities.edit_schema`，不要自行拼接网页内部请求。
 
 准确请求结构取自 `capabilities.edit_schema`。CLI 会补充当前版本并记录原请求；需要显式锁定时传 `--version`。批次保存成功后仍未开始生成。
 
@@ -831,7 +833,7 @@ lightx2v canvas script select-output --input @selection.json \
 
 带本地 `--image`／`--video`／`--audio` 报价时，CLI 使用 FFmpeg 的 `ffprobe` 读取真实尺寸和时长，报价请求只发送 `input_meta`，不发送素材正文。生成提交仍使用原素材，模型限制和价格由服务端检查。请在系统中安装 FFmpeg 并确保 `ffprobe` 在 PATH 中；CLI 不会自动安装系统程序。
 
-2026-12-08 工作树修复：本地视频／音频报价优先使用容器时长，与服务端提交时的探测口径一致，避免音轨尾部比画面更长时低估时长。没有容器时长时仍回退到对应流时长。此改动尚未发布安装包；飞书教程尚未同步。
+本地音视频报价优先使用容器时长，没有容器时长时回退到对应音轨或视频流的时长，避免遗漏音轨尾部。
 
 若已知准确元信息，可通过 `--input` 显式提供，例如 `{"input_meta":{"image":{"width":640,"height":480},"audio_seconds":2}}`。显式元信息优先；服务端执行仍检查实际素材。URL、持久素材引用、原始 base64 或尾帧通过 `--input` 提供时，也应提供对应元信息；CLI 不会下载远程素材来猜测尺寸和时长。无法读取元信息时会在提交前停止，不重试生成。
 
@@ -870,12 +872,7 @@ lightx2v result TASK_ID -o ./output/recovered.png
 lightx2v canvas operation get CANVAS_ID run-node-001 --kind run --json
 ```
 
-编辑、上传和同步分别使用 `--kind edit|upload|sync`；文本协同使用 `--kind text`，
-CLI 自动从原请求日志读取 `client_id`。所有类型均查询
-`GET /api/v1/workflow/{workflow_id}/operations/{operation_id}`。
-网页、CLI 和 Agent 请求统一为 `operation_id`；旧回执路由及 `mutation_id` 字段已移除，
-需配套更新服务和 CLI。准备阶段的 `accepted/compiled` 不等于保存；
-编辑以 `phase=committed`、`saved=true` 确认。
+编辑、上传和同步分别使用 `--kind edit`、`--kind upload`、`--kind sync`；文本协作使用 `--kind text`，CLI 会从原请求日志补充所需身份。编辑操作以 `phase=committed` 且 `saved=true` 确认已保存；`accepted` 或 `compiled` 只表示处理中。
 
 有 run_id 后继续查询该运行。查询不到时保留原请求日志，按恢复提示重发**相同 operation_id 和相同载荷**。不能换 ID、变更版本或“顺便修改”参数，否则可能产生另一项操作。
 
@@ -936,7 +933,7 @@ CLI 从当前目录向父目录寻找已有 `.lightx2v/project.json`；不同项
 
 **command not found？** 先检查 Python / pipx 安装是否成功，重开终端或激活安装使用的虚拟环境。Bash / zsh 可用 `command -v lightx2v` 检查实际入口；不要安装多份后靠重复运行碰运气。
 
-**安装成功却没有新版命令？** 检查 `--version` 与 `--help`。安装源还没发布新版时，反复 update 不会得到开发工作树的命令；服务过旧也会导致协议不可用。需要同时核对客户端与服务。
+**安装成功却没有所需命令？** 运行 `--version`、`--help` 并检查实际执行路径，确认使用第 3.1 节的安装来源。画布协议不可用时，还需检查目标服务的版本与权限。
 
 **网页登录了，CLI 仍提示未授权？** 网页登录与 CLI 授权不是同一状态。重新完成 login，检查服务地址和环境变量覆盖。凭证过期或已撤销时重新授权；不要把浏览器 Cookie 当 API Key。
 
@@ -1011,18 +1008,15 @@ eval "$(lightx2v completion zsh)"
 
 当前补全脚本可能只覆盖部分命令，准确命令与参数仍以 `--help` 为准。
 
-### 10.4 本版核验范围与后续更新
+### 10.4 版本与服务兼容
 
-本教程依据 0.3.4 开发代码、真实命令帮助，以及兼容开发服务的 doctor、模型目录、画布读取、capabilities、Script schema / examples 查询编写。文中生成、克隆、取消与恢复执行示例本轮未新增计费实跑；不把“参数解析通过”当作真实生成成功。
+本教程使用 `lightx2v canvas` 命令和 `--canvas-id` 参数。接口返回的 `workflow_id` 表示画布 ID，可用于教程中的 `CANVAS_ID` 占位符。
 
-当前公网公共画布入口尚未就绪，官方主分支安装来源也尚未包含全部新版功能；正式上线前需完成新版发布、公开入口干净安装、目标服务授权及非生成流程复验。Windows 实机和所有模型组合尚未验证。
-
-GitHub 中文教程与飞书教程维护同一份章节和命令内容；后续 CLI 命令、参数、默认行为、安装授权、计费或异常恢复变化，应同时更新两处，记录版本、修订和更新时间。同步未成功时明确报告，不能只改一处就宣布完成。
+CLI 版本、目标服务与账户权限共同决定可用功能。命令不存在时先检查版本和安装路径；模型或画布不可用时，查询 `models`、`doctor` 和 `canvas capabilities`，按返回结果处理。
 
 开源许可证：MIT。英文入口与更多安装说明见 [CLI 仓库](https://github.com/ModelTC/lightx2v-studio-cli)。
 
-
-### 文本节点的普通运行与明确重生成（2026-11-29-r3）
+### 10.5 文本节点运行与重生成
 
 兼容服务中，普通画布运行会生成本次范围内“有本地提示词且正文为空”的文本节点；已有正文直接复用，未加载或读取失败不算空正文。需要重生成已有正文时，估价和运行都明确传入同一意图：
 
@@ -1032,32 +1026,3 @@ lightx2v canvas run CANVAS_ID --mode single --node-id DOCUMENT_ID --intent gener
 ```
 
 该意图只适用于单个文本节点；更新提示词或正文仍只保存，不自行生成。超时重试保持原操作 ID 和参数。
-
-本节属于未发布候选功能；云端教程以文首 2026-12-08-r2 修订为同步基准，软件发布状态另行核对。
-
-### 2026-12-01 测试快照补充（r4）
-
-本次源码测试 83 项通过，覆盖编组分页、节点读取选项、模型规格透传、断网 JSON 错误和本地媒体报价。隔离 HTTP 服务复用后端真实查询／分页与素材元信息校验，验证 1000 节点、1000 组成员完整续页及过期游标；费用和生成执行器为模拟。`models --task i2v --json` 已读取开发服务的真实公开规格。没有使用真实用户画布进行写操作或付费生成，Windows／macOS 尚未实机验证。
-
-以上为 2026-12-01 的历史测试快照；本教程当前修订为 2026-12-08-r2。测试包不等于公开发布。
-
-### 2026-12-08 安装与 Skill 收拢（r1）
-
-CLI wheel 包含同版本 Skill；安装脚本和 CLI update 同步安装，直接 pip／pipx 安装后用 skill install。新版尚未公开发布。本修订为仓库与飞书教程的统一同步基准。
-
-本次 0.3.4 候选源码及全新虚拟环境安装的 wheel 均通过 111 项测试；wheel／源码包包含对应 Skill 和参考文件，未包含凭据及操作日志。安装包已从源码目录之外验证 Skill 安装、版本和依赖完整性。本次未进行真实登录、付费生成、公开版本发布或生产部署；Windows／macOS 安装仍需发布前验收。
-
-### 2026-12-08 音频结果自动识别修复（r3）
-
-`result` 对只有 `output_audio` 的成功任务使用真实音频输出，不再回退请求不存在的 `output_video`。图片／视频原有优先级和显式 `--name` 保持不变。新增回归修复前 3 失败、4 通过，修复后连同相邻 CLI 检查共 27 通过；真实已编辑音频下载与网页原件 SHA 一致。工作树修复不等于公开软件发布；飞书 r3 尚未同步，不能把 r1 的历史核验继承为 r3 通过。
-
-
-### 2026-12-08 克隆参考音频上传修复（r4）
-
-`voice-clone create reference.mp3 --save-name "QA voice"` 根据参考文件扩展名声明音频 MIME 类型，不再把已知音频作为 `application/octet-stream` 上传。M4A 固定声明为 `audio/mp4`，避免系统 MIME 数据库差异；参考文件字节、认证方式和命令参数保持原样。未知类型仍交服务端校验，不把任意文件伪装成有效音频。
-
-本修复属于 CLI 0.3.4 开发候选工作树，尚未发包。飞书教程未同步到 r4；r2/r3 的待同步项仍保留。现有克隆 HTTP 接口已按用户确认纳入开发服务的公开 OpenAPI 与中英文 Voice API 指南，涵盖创建、分析、保存、查询、合成、重命名、试听及删除。创建固定使用服务端选择的 Fish S2，不能传 provider 切换供应商；参考音频 language 默认 auto。文档部署不等于 CLI 新版发包或飞书同步。
-
-### 2026-12-09 数字人字幕交付候选版
-
-在数字人任务中用 `run` 提交 `caption_config.enabled: true` 时，CLI 会等待字幕版就绪再返回链接或保存视频。字幕等待也计入原 `--timeout`。如果超时，请保留任务 ID，之后可用 `lightx2v result <task_id> --name subtitle_output_video` 获取字幕版。

@@ -7,7 +7,7 @@ On a server with browser authorization enabled, CLI v0.3.3+ supports lightx2v lo
 
 Command-line client for **LightX2V** — submit, poll, and download AI image/video generation tasks, generate TTS audio, and manage cloned voices via [x2v.light-ai.top](https://x2v.light-ai.top) OpenAPI.
 
-`run --prompt` is required only when the target model requires a prompt. Restoration models can run without a placeholder prompt; the server validates each model’s required fields. This is a development-checkout fix pending package release. The canonical Feishu tutorial was verified at revision 2026-12-08-r1; revision r4 (including the r2 reference guidance, audio-result detection and clone-upload MIME fixes) is pending synchronization.
+`run --prompt` is required only when the target model requires a prompt. Restoration models can run without a placeholder prompt; the server validates each model’s required fields. The Chinese guide and Feishu tutorial are synchronized at revision 2026-12-11-r5; software publication is tracked separately in the release checklist.
 
 Video generation uses whole seconds for `--duration`; fractional audio duration remains valid for `s2v` quotes. Reported credits come from the server quote, with no fixed API-to-web multiplier assumed. These fixes were verified in the 0.3.4 development checkout on 2026-12-07; this does not announce a new package release.
 
@@ -151,8 +151,7 @@ does not log in, generate media or change credentials. Locally modified Skill
 files are preserved and reported as a conflict rather than overwritten.
 Bundled source: [CLI and Canvas Skill](skills/lightx2v-canvas/SKILL.md).
 
-This is the 0.3.4 candidate, documentation revision 2026-12-08-r2; it is not yet
-a public software release. Feishu revision 2026-12-08-r1 was verified with native tables and code blocks; revision r3 reference guidance and audio-result detection have not yet been synchronized.
+The Chinese usage guide and Feishu tutorial share revision 2026-12-11-r5. The saved Feishu document was reopened and checked, including its native tables and code blocks. Documentation synchronization does not publish a software package.
 
 ## Links
 
@@ -253,7 +252,7 @@ CLI 0.3.4 uses `lightx2v canvas` throughout help, completion and examples. The p
 Canvas editing uses `POST /api/v1/workflow/{workflow_id}/edit` with `kind: "intent"`. This development client requires the matching server update; existing commands and operation journals are unchanged.
 
 
-Document runs reuse existing bodies. With a compatible server, a document with a local prompt and an empty body generates within the selected scope. Use `canvas quote` and `canvas run` with `--mode single --node-id DOCUMENT_ID --intent generate-document` to explicitly regenerate an existing body; keep the same operation ID on retries. This flag is a worktree change pending release; the canonical Chinese guide is revision 2026-12-08-r3. Feishu was reopened for revision r1 on 2026-12-08; the r2/r3 additions remain pending.
+Document runs reuse existing bodies. With a compatible server, a document with a local prompt and an empty body generates within the selected scope. Use `canvas quote` and `canvas run` with `--mode single --node-id DOCUMENT_ID --intent generate-document` to explicitly regenerate an existing body; keep the same operation ID on retries. See section 10.5 of the Chinese guide, revision 2026-12-11-r5, synchronized with Feishu.
 
 ## CLI 0.3.4 test snapshot: discovery and recovery
 
@@ -283,15 +282,15 @@ Bundled references cover built-in TTS, cloned voices and multi-person digital hu
 
 ### Audio result detection (development checkout)
 
-`lightx2v result TASK_ID` selects an available `output_audio` for audio-only successful tasks, alongside the existing image/video detection. `--name output_audio` remains an explicit override. Use the actual original format when naming a downloaded file. This fix passed 27 focused/adjacent tests and a real audio download; it is not a package-release announcement. Canonical Chinese revision 2026-12-08-r3 is prepared; Feishu synchronization is pending.
+`lightx2v result TASK_ID` selects an available `output_audio` for audio-only successful tasks, alongside the existing image/video detection. `--name output_audio` remains an explicit override. Use the actual original format when naming a downloaded file. This fix passed 27 focused/adjacent tests and a real audio download; it is not a package-release announcement. The corresponding Chinese guide and Feishu instructions are synchronized in revision 2026-12-11-r5.
 
 
-Local quote duration correction (2026-12-08, working tree only): local video/audio quotes prefer container duration to match submission billing when an audio tail extends beyond the video stream. Stream duration remains the fallback when container duration is absent. No new package has been published; the Feishu tutorial is not yet synchronized.
+Local quote duration correction (2026-12-08, working tree only): local video/audio quotes prefer container duration to match submission billing when an audio tail extends beyond the video stream. Stream duration remains the fallback when container duration is absent. No new package has been published; the Feishu explanation is included in revision 2026-12-11-r5.
 
 
 ### Clone reference uploads (2026-12-08-r4 candidate)
 
-`voice-clone create` sends known reference audio with its audio MIME type; M4A uses `audio/mp4` across platform MIME databases. It preserves the source bytes and authentication. The fix is in the 0.3.4 development checkout, has not been publicly released, and the Feishu tutorial has not been synchronized to r4. The existing clone HTTP endpoints are now included in the development server OpenAPI and bilingual Voice API guide, including reference analysis, creation, save/list, synthesis, rename, preview and deletion. New clones use server-selected Fish S2; do not send provider selection. Reference language defaults to auto. Documentation deployment does not publish a new CLI package or synchronize Feishu.
+`voice-clone create` sends known reference audio with its audio MIME type; M4A uses `audio/mp4` across platform MIME databases. It preserves the source bytes and authentication. The source fix is merged into main; no new tag or PyPI package has been published. The reference-format guidance is included in Chinese/Feishu revision 2026-12-11-r5. The existing clone HTTP endpoints are now included in the development server OpenAPI and bilingual Voice API guide, including reference analysis, creation, save/list, synthesis, rename, preview and deletion. New clones use server-selected Fish S2; do not send provider selection. Reference language defaults to auto. API documentation deployment does not publish a new CLI package.
 
 ### 2026-12-09 digital-human caption delivery candidate
 
