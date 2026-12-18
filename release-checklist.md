@@ -1,6 +1,6 @@
 # CLI release checklist
 
-Applies to the 0.3.4 candidate, prepared 2026-12-08. This is a release procedure, not proof of publication. Preserve unrelated local work when preparing the release commit.
+Applies to the 0.3.5 candidate, prepared 2026-12-18. This is a release procedure, not proof of publication. Preserve unrelated local work when preparing the release commit.
 
 ## Before publication
 
@@ -25,7 +25,7 @@ Applies to the 0.3.4 candidate, prepared 2026-12-08. This is a release procedure
 
 If the new release cannot be installed or breaks compatibility, restore the previous server version policy and roll the API policy deployment back; do not erase credentials, operations or artifacts. Tell affected users how to install the known-good version using their original install method. Do not repeatedly auto-upgrade, automatically replay writes or change paid task scope.
 
-## Current status
+## Previous release status
 
 Source preparation and local build/tests are distinct from public publication. Source PR #2 was squash-merged into main at `3b6cfd2`; Chinese/Feishu guide revision 2026-12-11-r5 was synchronized and reopened (evidence below). Clean public install/update, target-service real-account login and Windows/macOS testing still require their own evidence. The server must continue declaring the actually released version until those publication prerequisites are met.
 
@@ -64,3 +64,7 @@ Audio result detection r3: the CLI worktree now selects `output_audio` for audio
 - Removed a duplicate full r1 tutorial from the Feishu document. After cloud save, reopened and traversed the full document. Normalizing whitespace/zero-width editor markers, its complete 28,120-character text matches the canonical Markdown rendering. Preserved all 10 native tables and 67 native code blocks; checked the opening, table layouts, changed sections and final chapter in the browser.
 - The four audio/caption result and text-regeneration command examples parse against the current CLI without sending requests. Existing fenced command examples and Markdown tables are unchanged. This is documentation verification, not real generation or OS acceptance.
 - No new tag, PyPI package, release policy or production deployment was made. Public install/update, Windows/macOS and complete generation acceptance remain separate. Video dubbing / Seed Audio PR #3 is still separate.
+
+## Canvas image mentions (2026-12-18)
+
+Guide revision 2026-12-18-r1 documents CLI 0.3.5 and the existing named reference behavior. The Feishu page was saved and reopened. Verified the version line, quick-start table and section 6.2 including the two-source command. Existing installations need the updated bundled Skill.

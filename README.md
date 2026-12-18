@@ -7,7 +7,7 @@ On a server with browser authorization enabled, CLI v0.3.3+ supports lightx2v lo
 
 Command-line client for **LightX2V** — submit, poll, and download AI image/video generation tasks, generate TTS audio, and manage cloned voices via [x2v.light-ai.top](https://x2v.light-ai.top) OpenAPI.
 
-`run --prompt` is required only when the target model requires a prompt. Restoration models can run without a placeholder prompt; the server validates each model’s required fields. The Chinese guide and Feishu tutorial are synchronized at revision 2026-12-11-r5; software publication is tracked separately in the release checklist.
+`run --prompt` is required only when the target model requires a prompt. Restoration models can run without a placeholder prompt; the server validates each model’s required fields. CLI 0.3.5 includes reference image guidance in the bundled Canvas Skill. Run `lightx2v update` to update the CLI and its default Skill, then reload the Skill in your agent.
 
 Video generation uses whole seconds for `--duration`; fractional audio duration remains valid for `s2v` quotes. Reported credits come from the server quote, with no fixed API-to-web multiplier assumed. These fixes were verified in the 0.3.4 development checkout on 2026-12-07; this does not announce a new package release.
 
@@ -151,7 +151,7 @@ does not log in, generate media or change credentials. Locally modified Skill
 files are preserved and reported as a conflict rather than overwritten.
 Bundled source: [CLI and Canvas Skill](skills/lightx2v-canvas/SKILL.md).
 
-The Chinese usage guide and Feishu tutorial share revision 2026-12-11-r5. The saved Feishu document was reopened and checked, including its native tables and code blocks. Documentation synchronization does not publish a software package.
+The Chinese usage guide and Feishu tutorial share revision 2026-12-18-r1. The saved Feishu document was reopened and checked, including its native tables and code blocks. Documentation synchronization does not publish a software package.
 
 ## Links
 
@@ -252,7 +252,7 @@ CLI 0.3.4 uses `lightx2v canvas` throughout help, completion and examples. The p
 Canvas editing uses `POST /api/v1/workflow/{workflow_id}/edit` with `kind: "intent"`. This development client requires the matching server update; existing commands and operation journals are unchanged.
 
 
-Document runs reuse existing bodies. With a compatible server, a document with a local prompt and an empty body generates within the selected scope. Use `canvas quote` and `canvas run` with `--mode single --node-id DOCUMENT_ID --intent generate-document` to explicitly regenerate an existing body; keep the same operation ID on retries. See section 10.5 of the Chinese guide, revision 2026-12-11-r5, synchronized with Feishu.
+Document runs reuse existing bodies. With a compatible server, a document with a local prompt and an empty body generates within the selected scope. Use `canvas quote` and `canvas run` with `--mode single --node-id DOCUMENT_ID --intent generate-document` to explicitly regenerate an existing body; keep the same operation ID on retries. See section 10.5 of the Chinese guide, revision 2026-12-18-r1, synchronized with Feishu.
 
 ## CLI 0.3.4 test snapshot: discovery and recovery
 
@@ -276,21 +276,27 @@ The development CLI supports repeatable `--from-node NODE_ID` and `--from-group 
 
 The development CLI also supports `--prompt` and `--prompt-file` on node create/update. On image editing and omni-reference video nodes, quoted `@"node name"` or `@"node ID"` mentions bind to existing connected media. Use `--from-stdin` to consume complete same-canvas node query results or saved single-node receipts. `canvas context` shows binding provenance, `canvas unuse` clears the local binding, and `canvas video upscale NODE_ID` saves a linked upscale node without running it.
 
-For ordinary image/video/audio generation, store the prompt directly on the generation node using `canvas node create --text-inputs '{"in-text":"..."}'`. This appears in the prompt composer below that node. For an existing node, read and edit with `canvas text get/edit NODE_ID --kind prompt`; `--kind document` edits a document body instead. Create a separate text node only for shared inputs, independently maintained documents, or an explicit user request. Preserve existing connected workflows. Script anchors and shots retain their own declared prompt fields and group-creation flow.
+For image editing and omni-reference video, connect each intended reference image and mention it in the prompt by default. Specify its role even for a single image. Replace each placeholder in both places with the same actual node ID. Use a new operation ID for a new edit.
+
+```bash
+lightx2v canvas node create --tool-id video-gen-ref-with-audio --from-node PERSON_ID --from-node SCENE_ID --prompt '让 @"PERSON_ID" 中的人物走进 @"SCENE_ID" 中的街道。' --operation-id shot-001 --json
+```
+
+For ordinary image/video/audio generation without named references, store the prompt directly on the generation node using `canvas node create --text-inputs '{"in-text":"..."}'`. This appears in the prompt composer below that node. For an existing node, read and edit with `canvas text get/edit NODE_ID --kind prompt`; `--kind document` edits a document body instead. Create a separate text node only for shared inputs, independently maintained documents, or an explicit user request. Preserve existing connected workflows. Script anchors and shots retain their own declared prompt fields and group-creation flow.
 
 Bundled references cover built-in TTS, cloned voices and multi-person digital humans (masks, full-timeline role tracks and reviewed bindings). Legacy workflow/API guides are not bundled; Canvas uses its live capabilities.
 
 ### Audio result detection (development checkout)
 
-`lightx2v result TASK_ID` selects an available `output_audio` for audio-only successful tasks, alongside the existing image/video detection. `--name output_audio` remains an explicit override. Use the actual original format when naming a downloaded file. This fix passed 27 focused/adjacent tests and a real audio download; it is not a package-release announcement. The corresponding Chinese guide and Feishu instructions are synchronized in revision 2026-12-11-r5.
+`lightx2v result TASK_ID` selects an available `output_audio` for audio-only successful tasks, alongside the existing image/video detection. `--name output_audio` remains an explicit override. Use the actual original format when naming a downloaded file. This fix passed 27 focused/adjacent tests and a real audio download; it is not a package-release announcement. The corresponding Chinese guide and Feishu instructions are synchronized in revision 2026-12-18-r1.
 
 
-Local quote duration correction (2026-12-08, working tree only): local video/audio quotes prefer container duration to match submission billing when an audio tail extends beyond the video stream. Stream duration remains the fallback when container duration is absent. No new package has been published; the Feishu explanation is included in revision 2026-12-11-r5.
+Local quote duration correction (2026-12-08, working tree only): local video/audio quotes prefer container duration to match submission billing when an audio tail extends beyond the video stream. Stream duration remains the fallback when container duration is absent. The Feishu explanation is included in revision 2026-12-18-r1.
 
 
 ### Clone reference uploads (2026-12-08-r4 candidate)
 
-`voice-clone create` sends known reference audio with its audio MIME type; M4A uses `audio/mp4` across platform MIME databases. It preserves the source bytes and authentication. The source fix is merged into main; no new tag or PyPI package has been published. The reference-format guidance is included in Chinese/Feishu revision 2026-12-11-r5. The existing clone HTTP endpoints are now included in the development server OpenAPI and bilingual Voice API guide, including reference analysis, creation, save/list, synthesis, rename, preview and deletion. New clones use server-selected Fish S2; do not send provider selection. Reference language defaults to auto. API documentation deployment does not publish a new CLI package.
+`voice-clone create` sends known reference audio with its audio MIME type; M4A uses `audio/mp4` across platform MIME databases. It preserves the source bytes and authentication. The source fix is merged into main. The reference-format guidance is included in Chinese/Feishu revision 2026-12-18-r1. The existing clone HTTP endpoints are now included in the development server OpenAPI and bilingual Voice API guide, including reference analysis, creation, save/list, synthesis, rename, preview and deletion. New clones use server-selected Fish S2; do not send provider selection. Reference language defaults to auto. API documentation deployment does not publish a new CLI package.
 
 ### 2026-12-09 digital-human caption delivery candidate
 
