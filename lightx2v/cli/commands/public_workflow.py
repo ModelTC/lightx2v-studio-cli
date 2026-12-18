@@ -710,15 +710,15 @@ def extend(nested,create,run):
             p.add_argument('--from-stdin', action='store_true',
                            help='Read complete same-canvas source results as JSON or NDJSON from stdin')
             p.add_argument('--from-node', dest='reference_sources', action=AppendReferenceSource, metavar='NODE_ID',
-                           help='Reference an existing source node. Repeat to add sources in order.')
+                           help='Connect a source node. Repeat in order. For reference images also mention the ID in --prompt.')
             p.add_argument('--from-group', dest='reference_sources', action=AppendReferenceSource, metavar='GROUP_ID',
                            help='Reference all members, including nested groups, in canvas order.')
         if action:
-            p.add_argument('--input');p.add_argument('--name');p.add_argument('--tool-id');p.add_argument('--parameters');p.add_argument('--text-inputs', help='Local generation-node prompt JSON, e.g. {"in-text":"..."}; prefer this to a separate prompt document')
+            p.add_argument('--input');p.add_argument('--name');p.add_argument('--tool-id');p.add_argument('--parameters');p.add_argument('--text-inputs', help='Local text JSON, e.g. {"in-text":"..."}. For create/update use --prompt for image mentions.')
             if action in {'create', 'update'}:
                 prompt = p.add_mutually_exclusive_group()
-                prompt.add_argument('--prompt', help='Composer prompt; quote a connected node as @"name or ID"')
-                prompt.add_argument('--prompt-file', help='Read a UTF-8 composer prompt from a file')
+                prompt.add_argument('--prompt', help='For image editing and omni-reference video, mention each reference image by role as @"NODE_ID" or @"unique name". Connect the source first or on creation. --text-inputs does not resolve named mentions.')
+                prompt.add_argument('--prompt-file', help='Read UTF-8 text with the same connected mentions as --prompt')
             body=p.add_mutually_exclusive_group();body.add_argument('--body');body.add_argument('--body-file')
             for key in ['x','y','width','height']:p.add_argument('--'+key,type=float)
             p.set_defaults(handler=handle,public_operation='item',public_action=action)

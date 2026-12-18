@@ -112,3 +112,23 @@ def test_install_script_also_syncs_bundled_skill(tmp_path):
                                  "TEST_INSTALL_LOG": str(log)})
     assert result.returncode == 0, result.stderr
     assert log.read_text().splitlines() == ["pipx", "--version", "skill install"]
+
+
+def test_installed_canvas_reference_example_binds_each_image(tmp_path):
+    import shlex
+    from lightx2v.cli.main import build_parser
+    from lightx2v.cli.commands.public_workflow import edit_item
+
+    installed = Path(skill_install.install_skill(tmp_path / "skills")["path"])
+    guide = (installed / "SKILL.md").read_text(encoding="utf-8")
+    command = next(line for line in guide.splitlines()
+                   if line.startswith("lightx2v canvas node create ") and "--from-node" in line)
+    args = build_parser().parse_args(shlex.split(command)[1:])
+    item = edit_item(args)
+    assert item["resolve_prompt_mentions"] is True
+    sources = [row["node_id"] for row in item["reference_sources"]]
+    assert len(set(sources)) == 2
+    prompt = item["text_inputs"]["in-text"]
+    for source in sources:
+        assert f'@"{source}"' in prompt
+    assert guide.index(command) < guide.index("--text-inputs")

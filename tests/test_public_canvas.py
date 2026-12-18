@@ -478,3 +478,14 @@ def test_nodes_json_page_limit_is_only_overridden_by_explicit_flag(transport,cap
     assert last_json(capsys)['body']['limit']==7
     assert main(argv+['--limit','3'])==0
     assert last_json(capsys)['body']['limit']==3
+
+
+@pytest.mark.parametrize("action", ["create", "update"])
+def test_canvas_help_explains_bound_image_prompts(action, capsys):
+    with pytest.raises(SystemExit) as stop:
+        build_parser().parse_args(["canvas", "node", action, "--help"])
+    assert stop.value.code == 0
+    help_text = " ".join(capsys.readouterr().out.split())
+    assert '@"NODE_ID"' in help_text
+    assert "each reference image" in help_text
+    assert "does not resolve" in help_text
