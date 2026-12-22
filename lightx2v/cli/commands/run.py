@@ -9,6 +9,7 @@ from typing import Any
 
 import httpx
 
+from lightx2v.cli.commands import create
 from lightx2v.cli.client import ApiError, LightX2VClient
 from lightx2v.cli.common_args import add_json_flag, add_quiet_flag
 from lightx2v.cli.config import resolve_config
@@ -23,11 +24,19 @@ def add_parser(subparsers: argparse._SubParsersAction) -> None:
     parser = subparsers.add_parser("run", help="Submit a task, poll until done, and download the result")
     parser.add_argument("target", help="Task and model in the form task/model_cls, e.g. t2i/Qwen-Image-2512")
     parser.add_argument("--input", help="Additional submit body fields as JSON or @file.json")
-    parser.add_argument("--prompt", help="Prompt text (merged into submit body)")
     parser.add_argument("--image", help="Local image path (sets input_image as base64)")
     parser.add_argument("--video", help="Local video path (sets input_video as base64)")
     parser.add_argument("--audio", help="Local audio path (sets input_audio as base64)")
-    add_run_convenience_flags(parser)
+    _add_options(parser, exact=True)
+    for command in ("image", "video"):
+        shortcut = subparsers.add_parser(command, help=f"Generate {command} using Studio defaults")
+        create.add_arguments(shortcut, command)
+        _add_options(shortcut)
+
+
+def _add_options(parser, *, exact=False):
+    parser.add_argument("--prompt", help="Prompt text (merged into submit body)")
+    add_run_convenience_flags(parser, include_restoration=exact)
     parser.add_argument("-o", "--output", help="Output file path")
     parser.add_argument("--quote", action="store_true", help="Call billing/quote before submit")
     parser.add_argument("--poll-interval", type=float, default=2.0, help="Seconds between status polls (default: 2)")
@@ -112,7 +121,14 @@ def handle(args: argparse.Namespace) -> int:
     console = CliConsole(json_mode=args.json, quiet=args.quiet)
     try:
         config = resolve_config()
-        body = build_submit_body(args)
+        if getattr(args, "command", "run") in ("image", "video"):
+            with LightX2VClient(config, notify_updates=False, json_mode=args.json) as catalog:
+                body = create.build_body(catalog, args)
+            selection = {k: v for k, v in body.items() if not k.startswith("input_") and k != "prompt"}
+            console.event("selection", **selection)
+            console.println(json.dumps(selection, ensure_ascii=False))
+        else:
+            body = build_submit_body(args)
         quote_body = build_quote_body(body,args) if args.quote else None
         # input_meta describes a quote; submission validates the actual media.
         body.pop('input_meta',None)

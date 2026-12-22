@@ -1034,3 +1034,17 @@ lightx2v canvas run CANVAS_ID --mode single --node-id DOCUMENT_ID --intent gener
 ```
 
 该意图只适用于单个文本节点；更新提示词或正文仍只保存，不自行生成。超时重试保持原操作 ID 和参数。
+
+## 图片与视频简化命令（开发版）
+
+省略模型时使用 Studio 的在线推荐及默认参数。要固定生成模型，请用 `lightx2v models` 查看可用的 model_cls，再传 `--model`。简化命令会提交付费任务，`--quote` 表示先报价再提交。
+
+```bash
+lightx2v image --prompt "海上日出"
+lightx2v image --image a.png --prompt "换成水彩风格"
+lightx2v video --prompt "慢慢拉远镜头"
+lightx2v video --first-frame a.png --last-frame b.png --prompt "从清晨过渡到黄昏"
+lightx2v video --reference a.png --reference b.png --prompt "保留第一张的人物，使用第二张的画风"
+```
+
+首尾帧与全能参考不能混用。Wan 2.2 无声视频请按实际任务指定对应模型。角色替换和动作迁移仍用 `lightx2v run animate/<model_cls> --image a.png --video motion.mp4`，具体参数见 `lightx2v models --task animate`。

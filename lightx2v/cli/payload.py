@@ -37,7 +37,7 @@ def apply_convenience_flags(body: dict[str, Any], args: argparse.Namespace) -> N
             raise ValueError(f"--duration is not supported for task {task!r}")
 
 
-def add_run_convenience_flags(parser: argparse.ArgumentParser) -> None:
+def add_run_convenience_flags(parser: argparse.ArgumentParser, *, include_restoration=True) -> None:
     parser.add_argument("--shape", help="Output shape as HEIGHT,WIDTH (custom_shape)")
     parser.add_argument(
         "--resolution-level",
@@ -45,5 +45,7 @@ def add_run_convenience_flags(parser: argparse.ArgumentParser) -> None:
     )
     parser.add_argument("--aspect-ratio", help="Aspect ratio e.g. 16:9")
     parser.add_argument("--duration", type=float, help="Video duration in whole seconds; s2v audio duration may be fractional")
+    if not include_restoration:
+        return
     parser.add_argument("--vsr-preset", help="VSR preset e.g. 1080_standard")
     parser.add_argument("--vsr-input-slot", choices=["video", "image"], help="VSR input slot")

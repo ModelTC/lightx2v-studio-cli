@@ -301,3 +301,7 @@ Local quote duration correction (2026-12-08, working tree only): local video/aud
 ### 2026-12-09 digital-human caption delivery candidate
 
 For `run` with `caption_config.enabled: true` on a digital-human task, the CLI waits for the rendered captions before returning the URL or saving the video. The original `--timeout` also covers this wait. If it expires, keep the task ID and retrieve the captioned version with `lightx2v result <task_id> --name subtitle_output_video`.
+
+### Studio shortcuts (development)
+
+Use `lightx2v image --help` and `lightx2v video --help`. Defaults follow the live Studio catalog. Pin a model with `--model`. The `--quote` flag quotes **and submits**.

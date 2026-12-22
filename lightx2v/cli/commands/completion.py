@@ -6,6 +6,8 @@ import sys
 _SUBCOMMANDS = [
     "login",
     "models",
+    "image",
+    "video",
     "run",
     "query",
     "list",
@@ -45,6 +47,12 @@ _lightx2v_completions() {{
     return 0
   fi
   case "${{COMP_WORDS[1]}}" in
+    image)
+      COMPREPLY=( $(compgen -W "--model --prompt --image --shape --resolution-level --aspect-ratio --quote --json --quiet --no-download --no-spinner --timeout --poll-interval --output" -- "$cur") )
+      ;;
+    video)
+      COMPREPLY=( $(compgen -W "--model --prompt --first-frame --last-frame --reference --duration --shape --resolution-level --aspect-ratio --quote --json --quiet --no-download --no-spinner --timeout --poll-interval --output" -- "$cur") )
+      ;;
     run)
       if [[ "$cur" == *"/"* ]] || [[ "$prev" == "run" ]]; then
         COMPREPLY=( $(compgen -W "{' '.join(f'{t}/' for t in _TASK_TYPES)}" -- "$cur") )
@@ -87,6 +95,8 @@ _lightx2v() {{
   commands=(
     'login:Save API key'
     'models:List models or query live specifications'
+    'image:Generate or edit an image'
+    'video:Generate a video'
     'run:Submit and download'
     'query:Query task'
     'list:List tasks'
@@ -107,6 +117,8 @@ _lightx2v() {{
     return
   fi
   case $words[2] in
+    image) _values 'options' --model --prompt --image --shape --resolution-level --aspect-ratio --quote --json --quiet --no-download --no-spinner --timeout --poll-interval --output ;;
+    video) _values 'options' --model --prompt --first-frame --last-frame --reference --duration --shape --resolution-level --aspect-ratio --quote --json --quiet --no-download --no-spinner --timeout --poll-interval --output ;;
     run) _arguments '*: :(t2i/Qwen-Image-2512 t2v/Wan2.2_T2V_A14B_distilled i2v/Wan2.2_I2V_A14B_distilled)' ;;
     canvas|workflow)
       if (( CURRENT == 3 )); then
