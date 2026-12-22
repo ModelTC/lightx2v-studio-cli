@@ -304,4 +304,4 @@ For `run` with `caption_config.enabled: true` on a digital-human task, the CLI w
 
 ### Studio shortcuts (development)
 
-Use `lightx2v image --help` and `lightx2v video --help`. Defaults follow the live Studio catalog. Pin a model with `--model`. The `--quote` flag quotes **and submits**.
+Use `lightx2v image --help` and `lightx2v video --help`. Defaults follow the live Studio catalog. Video defaults to audio-capable models and checks silent video when no audio-capable model is listed for the input. Pin a model with `--model` to prevent substitution. The `--quote` flag quotes **and submits**.

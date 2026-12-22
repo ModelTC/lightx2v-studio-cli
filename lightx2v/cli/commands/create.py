@@ -39,16 +39,24 @@ def route(args):
 def build_body(client, args):
     task, slots = route(args)
     catalog = client.list_models()
-    rows = catalog["models"]
-    if args.model and task in ("t2av", "i2av"):
-        silent = "t2v" if not slots else "flf2v" if args.last_frame else "i2v"
-        if any(r["task"] == silent and r["model_cls"] == args.model for r in rows):
-            task = silent
-    model = args.model or catalog.get("default_model_cls", {}).get(task)
-    candidates = [r for r in rows if r["task"] == task]
-    row = next((r for r in candidates if r["model_cls"] == model), None)
-    if not row:
-        raise ValueError(f"Choose --model for {task}: " + ", ".join(r["model_cls"] for r in candidates))
+    tasks = [task]
+    if task == "t2av":
+        tasks.append("t2v")
+    elif task == "i2av" and args.first_frame:
+        tasks.append("flf2v" if args.last_frame else "i2v")
+
+    for task in tasks:
+        candidates = [r for r in catalog["models"] if r["task"] == task]
+        if not candidates:
+            continue
+        model = args.model or catalog.get("default_model_cls", {}).get(task)
+        row = next((r for r in candidates if r["model_cls"] == model), None)
+        if row:
+            break
+        if not args.model:
+            raise ValueError(f"Choose --model for {task}: " + ", ".join(r["model_cls"] for r in candidates))
+    else:
+        raise ValueError(f"No available model for {', '.join(tasks)}" + (f": {args.model}" if args.model else ""))
     specs = client.model_specs(task, model_cls=model, stage=row["stage"])["specs"]
     spec = next((s for s in specs if s["model_cls"] == model and s["task"] == task
                  and s["stage"] == row["stage"]), None)

@@ -1047,4 +1047,4 @@ lightx2v video --first-frame a.png --last-frame b.png --prompt "从清晨过渡�
 lightx2v video --reference a.png --reference b.png --prompt "保留第一张的人物，使用第二张的画风"
 ```
 
-首尾帧与全能参考不能混用。Wan 2.2 无声视频请按实际任务指定对应模型。角色替换和动作迁移仍用 `lightx2v run animate/<model_cls> --image a.png --video motion.mp4`，具体参数见 `lightx2v models --task animate`。
+首尾帧与全能参考不能混用。未指定模型时优先使用有声视频。该任务没有有声模型时，按输入查找无声视频的推荐模型。显式指定的模型不可用时会报错，不会换用其他模型。角色替换和动作迁移仍用 `lightx2v run animate/<model_cls> --image a.png --video motion.mp4`，具体参数见 `lightx2v models --task animate`。

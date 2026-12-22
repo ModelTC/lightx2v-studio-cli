@@ -70,3 +70,16 @@ def test_shortcut_quote_and_submit_share_selection(monkeypatch, capsys):
     client.submit.assert_called_once_with(dict(row, prompt="sea", video_duration_seconds=5))
     assert client.quote.call_args == client.submit.call_args
     assert "MiniMax-H3" in capsys.readouterr().out
+
+
+def test_silent_default_and_unavailable_explicit_model():
+    cli = Mock()
+    row = dict(task="t2v", model_cls="silent", stage="single_stage")
+    cli.list_models.return_value = dict(models=[row], default_model_cls={"t2v": "silent"})
+    cli.model_specs.return_value = dict(specs=[dict(row, parameters={})])
+    args = build_parser().parse_args(["video", "--prompt", "moon"])
+    assert build_body(cli, args) == dict(row, prompt="moon")
+    args.model = "retired"
+    with pytest.raises(ValueError, match="retired"):
+        build_body(cli, args)
+    cli.model_specs.assert_called_once()
