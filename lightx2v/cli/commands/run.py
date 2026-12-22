@@ -219,7 +219,7 @@ def handle(args: argparse.Namespace) -> int:
             }
 
             if args.no_download:
-                collect_image_results(client, data, outcome)
+                collect_image_results(client, final, outcome)
                 console.finish(success=True, result=outcome)
                 if not args.json:
                     print(json.dumps(outcome, indent=2, ensure_ascii=False))
@@ -236,7 +236,7 @@ def handle(args: argparse.Namespace) -> int:
                 console.event("saved", path=saved)
                 console.println(f"saved: {saved}")
 
-            collect_image_results(client, data, outcome, output_path)
+            collect_image_results(client, final, outcome, output_path)
             for item in outcome.get("results", [])[1:]:
                 console.event("result_url", url=item["url"], name=item["name"])
                 console.println(item.get("saved") or item["url"])
