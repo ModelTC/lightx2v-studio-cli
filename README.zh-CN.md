@@ -370,7 +370,9 @@ lightx2v voice-clone create ./voice-sample.wav \
 lightx2v voice-clone list
 ```
 
-`--text` 是参考音频的转写，不是让它新生成的台词；省略时由服务端 ASR 处理。未在创建时保存，可以稍后保存：
+`--text` 是参考音频的转写，不是让它新生成的台词；省略时由服务端 ASR 处理。
+
+创建成功后，CLI 会依次调用现有固定试听接口，生成中文、英文两段试听并存到服务端，返回 `preview_urls`。指定 `--save-name` 时，在两段试听尝试完成后保存音色；不指定时，可以稍后保存：
 
 ```bash
 lightx2v voice-clone save SPEAKER_ID "角色A"
@@ -378,6 +380,8 @@ lightx2v voice-clone tts --speaker-id SPEAKER_ID \
   --text "这是使用保存音色生成的新台词。" \
   -o ./output/character-a.wav
 ```
+
+`save` 自动关联创建阶段已经生成的试听，不再次合成。试听部分或全部失败时，结果包含按 `zh`、`en` 标记的 `preview_errors`，保留原 `speaker_id` 并继续可选保存；仅试听失败不会改变创建／保存成功的退出码。保存失败仍返回 `save_error` 并退出 1。不要为了补试听重新执行 `create`，以免重复创建音色。
 
 合成支持 `--style`、`--speed`、`--volume`、`--pitch`、`--language`，具体约束查帮助与接口。默认输出 `cloned-voice.wav`。参考音频保留真实文件扩展名，例如 WAV、MP3 或 M4A；CLI 会据此声明上传类型。不再需要时再执行 `lightx2v voice-clone delete SPEAKER_ID`，普通重试不要自动删除音色。
 
@@ -1048,3 +1052,11 @@ lightx2v video --reference a.png --reference b.png --prompt "保留第一张的�
 ```
 
 首尾帧与全能参考不能混用。未指定模型时优先使用有声视频。该任务没有有声模型时，按输入查找无声视频的推荐模型。显式指定的模型不可用时会报错，不会换用其他模型。角色替换和动作迁移仍用 `lightx2v run animate/<model_cls> --image a.png --video motion.mp4`，具体参数见 `lightx2v models --task animate`。
+
+### 批量生成（开发版，需服务端开通）
+
+使用 `lightx2v run t2i/Qwen-Image-2512 --prompt "海边" --count 3 --no-download` 会先报价再提交，实际生成会扣积分。省略 `--count` 保留原单任务入口。可选 1 至 4，MJ 固定 4，按一次任务计费。视频仅限已开放的模型。批量输入使用已保存的素材引用。可通过 `--request-id` 指定同一请求重放键，禁止跨不同参数复用。超时后用已打印的批次 ID 查询，避免重新提交。
+
+- `lightx2v result <batch_id> --batch` 按位置列出链接或状态。
+- `lightx2v result <batch_id> --batch --position 2 -o second.png` 下载第二张。
+- `lightx2v result <batch_id> --batch -o image.png` 批量下载，后续文件追加 -2、-3 等后缀。

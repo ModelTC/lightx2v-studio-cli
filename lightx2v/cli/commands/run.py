@@ -10,6 +10,7 @@ from typing import Any
 import httpx
 
 from lightx2v.cli.commands import create
+from lightx2v.cli.commands._image_results import collect_image_results
 from lightx2v.cli.client import ApiError, LightX2VClient
 from lightx2v.cli.common_args import add_json_flag, add_quiet_flag
 from lightx2v.cli.config import resolve_config
@@ -24,6 +25,8 @@ def add_parser(subparsers: argparse._SubParsersAction) -> None:
     parser = subparsers.add_parser("run", help="Submit a task, poll until done, and download the result")
     parser.add_argument("target", help="Task and model in the form task/model_cls, e.g. t2i/Qwen-Image-2512")
     parser.add_argument("--input", help="Additional submit body fields as JSON or @file.json")
+    parser.add_argument("--count", type=int, choices=range(1,5), help="Use batch submission (MJ requires 4)")
+    parser.add_argument("--request-id", help="Idempotency key for --count")
     parser.add_argument("--image", help="Local image path (sets input_image as base64)")
     parser.add_argument("--video", help="Local video path (sets input_video as base64)")
     parser.add_argument("--audio", help="Local audio path (sets input_audio as base64)")
@@ -121,6 +124,8 @@ def handle(args: argparse.Namespace) -> int:
     console = CliConsole(json_mode=args.json, quiet=args.quiet)
     try:
         config = resolve_config()
+        if getattr(args, "request_id", None) and not getattr(args, "count", None):
+            raise ValueError("--request-id requires --count")
         if getattr(args, "command", "run") in ("image", "video"):
             with LightX2VClient(config, notify_updates=False, json_mode=args.json) as catalog:
                 body = create.build_body(catalog, args)
@@ -142,6 +147,9 @@ def handle(args: argparse.Namespace) -> int:
     task = body["task"]
     try:
         with LightX2VClient(config, notify_updates=not args.quiet, json_mode=args.json) as client:
+            if getattr(args, "count", None):
+                from ._batches import run
+                return run(client,console,args,body)
             if args.quote:
                 quote = client.quote(quote_body)
                 credits = quote.get("quoted_credits")
@@ -211,6 +219,7 @@ def handle(args: argparse.Namespace) -> int:
             }
 
             if args.no_download:
+                collect_image_results(client, data, outcome)
                 console.finish(success=True, result=outcome)
                 if not args.json:
                     print(json.dumps(outcome, indent=2, ensure_ascii=False))
@@ -227,6 +236,10 @@ def handle(args: argparse.Namespace) -> int:
                 console.event("saved", path=saved)
                 console.println(f"saved: {saved}")
 
+            collect_image_results(client, data, outcome, output_path)
+            for item in outcome.get("results", [])[1:]:
+                console.event("result_url", url=item["url"], name=item["name"])
+                console.println(item.get("saved") or item["url"])
             console.finish(success=True, result=outcome)
             return 0
     except ApiError as exc:

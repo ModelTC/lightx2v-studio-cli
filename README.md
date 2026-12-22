@@ -82,6 +82,8 @@ lightx2v voice-clone tts --speaker-id SPEAKER_ID --text "Hello." -o cloned.wav
 lightx2v voice-clone delete SPEAKER_ID
 ```
 
+In the 0.3.4 development checkout, `voice-clone create` generates Chinese and English fixed previews in sequence before the optional `--save-name` save. Returned `preview_urls` are stored server-side and picked up by a later `save`, which does not synthesize again. Preview failures are reported per language in `preview_errors`; the created speaker ID and optional save are preserved. Preview-only failures do not change a successful create/save exit code. A save failure still returns `save_error` and exit code 1. Do not create another clone to recover a missing preview. This change is pending package release and Feishu tutorial synchronization (2026-12-13-r1).
+
 ## Canvas commands
 
 ```bash
@@ -305,3 +307,7 @@ For `run` with `caption_config.enabled: true` on a digital-human task, the CLI w
 ### Studio shortcuts (development)
 
 Use `lightx2v image --help` and `lightx2v video --help`. Defaults follow the live Studio catalog. Video defaults to audio-capable models and checks silent video when no audio-capable model is listed for the input. Pin a model with `--model` to prevent substitution. The `--quote` flag quotes **and submits**.
+
+### Batch generation (unreleased, opt-in server support)
+
+Use `run t2i/Qwen-Image-2512 --prompt "coast" --count 3 --no-download` to quote and submit a paid batch. Counts range from 1 to 4. MJ requires 4 and bills one execution. Video availability is model-specific. Use stored media references and reuse `--request-id` only for identical submissions. After timeout use `result <batch_id> --batch` for links, add `-o image.png` for numbered downloads or `--position 2 -o second.png` for one output.

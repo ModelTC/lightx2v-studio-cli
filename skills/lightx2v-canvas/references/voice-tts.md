@@ -21,6 +21,8 @@ First inspect saved voices with `lightx2v voice-clone list --json`; reuse the re
 lightx2v voice-clone create ./reference.wav --text "与参考录音一致的文字" --save-name "My voice" --json
 ```
 
+After creation succeeds, the CLI automatically requests fixed Chinese and English previews in sequence and returns `preview_urls`. The server stores the preview audio. With `--save-name`, saving happens after both preview attempts. A later standalone `save` associates existing previews without synthesizing again. Preview failures are reported by language in `preview_errors`, while retaining the speaker ID and continuing the optional save; preview-only failures keep the create/save success exit code. Do not rerun `create` to recover previews.
+
 Omit `--text` to use server ASR. Use clean reference audio and verify current service format, size and duration requirements. Do not fabricate a transcript. Creation uploads the recording; saving can fail after cloning succeeds. Preserve the returned `speaker_id` and `save_error`; do not clone again merely to retry saving.
 
 ```bash
