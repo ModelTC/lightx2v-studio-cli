@@ -6,6 +6,10 @@ from pathlib import Path
 from lightx2v.cli.output import default_output_path
 
 
+# Midjourney can deliver individual images even if the batch fails.
+RESULT_STATES = {"SUCCEED": "succeeded", "FAILED": "failed", "REJECT": "failed", "CANCEL": "cancelled"}
+
+
 def collect(client, console, batch, output=None, position=None):
     by_item = {i["item_id"]: i for i in batch["items"]}
     results = []
@@ -16,15 +20,15 @@ def collect(client, console, batch, output=None, position=None):
             continue
         item = by_item[slot["item_id"]]
         name = slot["output_name"]
-        row = dict(
-            position=pos, state=item["state"], task_id=item["task_id"], name=name
-        )
+        task_id = slot.get("task_id") or item["task_id"]
+        state = RESULT_STATES.get(slot.get("status"), item["state"])
+        row = dict(position=pos, state=state, task_id=task_id, name=name)
         results.append(row)
-        if item["state"] != "succeeded":
+        if state != "succeeded":
             success = False
-            console.println(f"{pos}: {item['state']}")
+            console.println(f"{pos}: {state}")
             continue
-        url = client.result_url(item["task_id"], name).get("url")
+        url = client.result_url(task_id, name).get("url")
         if not url:
             success = False
             continue
