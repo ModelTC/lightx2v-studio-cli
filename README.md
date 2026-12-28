@@ -7,14 +7,14 @@ On a server with browser authorization enabled, CLI v0.3.3+ supports lightx2v lo
 
 Command-line client for **LightX2V** — submit, poll, and download AI image/video generation tasks, generate TTS audio, and manage cloned voices via [x2v.light-ai.top](https://x2v.light-ai.top) OpenAPI.
 
-`run --prompt` is required only when the target model requires a prompt. Restoration models can run without a placeholder prompt; the server validates each model’s required fields. CLI 0.3.5 includes reference image guidance in the bundled Canvas Skill. Run `lightx2v update` to update the CLI and its default Skill, then reload the Skill in your agent.
+`run --prompt` is required only when the target model requires a prompt. Restoration models can run without a placeholder prompt; the server validates each model’s required fields. CLI 0.3.6 adds `image` and `video` shortcuts, `run --count` for batches, per-image downloads and Chinese and English previews for cloned voices. Model and batch availability depends on the server. Run `lightx2v update` to update the CLI and its default Skill, then reload the Skill in your agent.
 
-Video generation uses whole seconds for `--duration`; fractional audio duration remains valid for `s2v` quotes. Reported credits come from the server quote, with no fixed API-to-web multiplier assumed. These fixes were verified in the 0.3.4 development checkout on 2026-12-07; this does not announce a new package release.
+Video generation uses whole seconds for `--duration`; fractional audio duration remains valid for `s2v` quotes. Reported credits come from the server quote, with no fixed API-to-web multiplier assumed.
 
 ## Install
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ModelTC/lightx2v-studio-cli/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/ModelTC/lightx2v-studio-cli/main/install.sh | bash
 ```
 
 Or with pip / pipx:
@@ -82,7 +82,7 @@ lightx2v voice-clone tts --speaker-id SPEAKER_ID --text "Hello." -o cloned.wav
 lightx2v voice-clone delete SPEAKER_ID
 ```
 
-In the development checkout (not included in the 0.3.5 package), `voice-clone create` generates Chinese and English fixed previews in sequence before the optional `--save-name` save. Returned `preview_urls` are stored server-side and picked up by a later `save`, which does not synthesize again. Preview failures are reported per language in `preview_errors`; the created speaker ID and optional save are preserved. Preview-only failures do not change a successful create/save exit code. A save failure still returns `save_error` and exit code 1. Do not create another clone to recover a missing preview.
+In CLI 0.3.6, `voice-clone create` generates Chinese and English fixed previews in sequence before the optional `--save-name` save. Returned `preview_urls` are stored server-side and picked up by a later `save`, which does not synthesize again. Preview failures are reported per language in `preview_errors`; the created speaker ID and optional save are preserved. Preview-only failures do not change a successful create/save exit code. A save failure still returns `save_error` and exit code 1. Do not create another clone to recover a missing preview.
 
 ## Canvas commands
 
@@ -153,7 +153,7 @@ does not log in, generate media or change credentials. Locally modified Skill
 files are preserved and reported as a conflict rather than overwritten.
 Bundled source: [CLI and Canvas Skill](skills/lightx2v-canvas/SKILL.md).
 
-Chinese guide revision 2026-12-28-r1 covers CLI 0.3.5 and marks features that require the development checkout and a compatible server.
+The [Chinese guide](README.zh-CN.md) and [Feishu tutorial](https://my.feishu.cn/wiki/P7e4wqY1uie5kAklYlncbxckn8b) cover CLI 0.3.6 (revision 2026-12-28-r2).
 
 ## Links
 
@@ -249,9 +249,9 @@ lightx2v canvas operation get sync-v1 --canvas-id CANVAS_ID --kind sync
 
 Additional actions include prompts and select-output. Use schema --action ACTION and examples --case ACTION for exact payloads. Read sections include subjects, outputs, media_sources and production. Reads default to compact summaries. Request details by stable ID and pin document pagination to revision. For Script prompts, use mode=options to list full-reference generation_models. Use mode=optimize with generation_model set to an available ID with a preset_id. Compose remains deterministic. Both return candidates without saving or starting video generation. See canvas script examples --case prompts. Saving groups does not start media generation. Reuse the original operation ID and payload for recovery. A new sync operation observes newly available results.
 
-CLI 0.3.4 uses `lightx2v canvas` throughout help, completion and examples. The previous command spelling remains a hidden compatibility alias. API routes and response keys retain their existing protocol names.
+Since 0.3.4, the CLI uses `lightx2v canvas` throughout help, completion and examples. The previous command spelling remains a hidden compatibility alias. API routes and response keys retain their existing protocol names.
 
-Canvas editing uses `POST /api/v1/workflow/{workflow_id}/edit` with `kind: "intent"`. This development client requires the matching server update; existing commands and operation journals are unchanged.
+Canvas editing uses `POST /api/v1/workflow/{workflow_id}/edit` with `kind: "intent"`. This command requires a compatible server; existing commands and operation journals are unchanged.
 
 
 Document runs reuse existing bodies. With a compatible server, a document with a local prompt and an empty body generates within the selected scope. Use `canvas quote` and `canvas run` with `--mode single --node-id DOCUMENT_ID --intent generate-document` to explicitly regenerate an existing body; keep the same operation ID on retries. See section 10.5 of the Chinese guide, revision 2026-12-18-r1, synchronized with Feishu.
@@ -288,7 +288,7 @@ For ordinary image/video/audio generation without named references, store the pr
 
 Bundled references cover built-in TTS, cloned voices and multi-person digital humans (masks, full-timeline role tracks and reviewed bindings). Legacy workflow/API guides are not bundled; Canvas uses its live capabilities.
 
-### Audio result detection (development checkout)
+### Audio result detection
 
 `lightx2v result TASK_ID` selects an available `output_audio` for audio-only successful tasks, alongside the existing image/video detection. `--name output_audio` remains an explicit override. Use the actual original format when naming a downloaded file. This fix passed 27 focused/adjacent tests and a real audio download; it is not a package-release announcement. The corresponding Chinese guide and Feishu instructions are synchronized in revision 2026-12-18-r1.
 
@@ -304,10 +304,10 @@ Local quote duration correction (2026-12-08, working tree only): local video/aud
 
 For `run` with `caption_config.enabled: true` on a digital-human task, the CLI waits for the rendered captions before returning the URL or saving the video. The original `--timeout` also covers this wait. If it expires, keep the task ID and retrieve the captioned version with `lightx2v result <task_id> --name subtitle_output_video`.
 
-### Studio shortcuts (development)
+### Studio shortcuts (CLI 0.3.6)
 
 Use `lightx2v image --help` and `lightx2v video --help`. Defaults follow the live Studio catalog. Video defaults to audio-capable models and checks silent video when no audio-capable model is listed for the input. Pin a model with `--model` to prevent substitution. The `--quote` flag quotes **and submits**.
 
-### Batch generation (unreleased, opt-in server support)
+### Batch generation (CLI 0.3.6, requires server support)
 
 Use `run t2i/Qwen-Image-2512 --prompt "coast" --count 3 --no-download` to quote and submit a paid batch. Counts range from 1 to 4. MJ requires 4 and bills one execution. Video availability is model-specific. Use stored media references and reuse `--request-id` only for identical submissions. After timeout use `result <batch_id> --batch` for links, add `-o image.png` for numbered downloads or `--position 2 -o second.png` for one output.

@@ -14,7 +14,7 @@ The CLI is published from this repo. **LightX2V-Deploy is internal and not requi
 ## Option 1: install script (recommended)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ModelTC/lightx2v-studio-cli/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/ModelTC/lightx2v-studio-cli/main/install.sh | bash
 ```
 
 ## Option 2: pip from GitHub
@@ -71,7 +71,7 @@ eval "$(lightx2v completion bash)"
 eval "$(lightx2v completion zsh)"
 ```
 
-CLI 0.3.4 uses `lightx2v canvas` throughout help, completion and examples. The previous command spelling remains a hidden compatibility alias. API routes and response keys retain their existing protocol names.
+Since 0.3.4, the CLI uses `lightx2v canvas` throughout help, completion and examples. The previous command spelling remains a hidden compatibility alias. API routes and response keys retain their existing protocol names.
 
 ## Update notifications
 

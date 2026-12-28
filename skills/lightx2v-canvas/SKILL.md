@@ -18,7 +18,7 @@ This Skill is bundled with the CLI and uses its public interfaces. Check the ins
 On a server with browser authorization enabled, CLI v0.3.3+ supports lightx2v login. In a headless environment, run lightx2v login --headless --json and show only the URL and short code. After the user approves, run lightx2v login --resume --json in the same environment and against the same origin. Exit code 3 means pending; follow retry_after. Run lightx2v models once connected. CLI credentials last 30 days and are revocable in API Keys. On HTTP 401, repeat browser authorization. Use lightx2v login --api-key only when the service explicitly reports that browser authorization is unsupported, or the user chooses manual Key entry. A failed doctor request or connectivity check alone is not that evidence.
 
 
-Use the installed `lightx2v` CLI (0.3.5 or compatible) and configured API Key/base URL. Do not read or print secret configuration. No Cookie, chat session or Agent Worker is needed.
+Use the installed `lightx2v` CLI (0.3.6 or compatible) and configured API Key/base URL. Do not read or print secret configuration. No Cookie, chat session or Agent Worker is needed.
 
 Run `lightx2v doctor --json` first. Check protocol=public-canvas-v1, deployment enabled, account_allowed. If unsupported, report the missing capability; do not fall back to browser cookies or whole-graph replacement.
 
@@ -56,6 +56,6 @@ For every change/run, retain one operation ID and original payload. CLI journals
 
 Download with `canvas download CANVAS_ID --run-id RUN_ID -o DIR --zip --json`. Select exact node/group IDs when needed. Inspect complete/failures and manifest SHA256. Deliver only readable outputs, and distinguish completed, failed, cancelled and unavailable. Do not substitute the node's newer selected artifact for the requested run. Never attach the platform Key to CDN/third-party media requests; use the CLI download implementation.
 
-CLI 0.3.4 uses `lightx2v canvas` throughout help, completion and examples. The previous command spelling remains a hidden compatibility alias. API routes and response keys retain their existing protocol names.
+Since 0.3.4, the CLI uses `lightx2v canvas` throughout help, completion and examples. The previous command spelling remains a hidden compatibility alias. API routes and response keys retain their existing protocol names.
 
 Watch stderr separately from stdout. CLI update notifications are single JSON records with `type=update_available`; stdout remains the business result or event stream. Report available/incompatible versions to the user, and update only under their instruction. An update notice does not prove the operation failed and never authorizes retrying a paid operation. `--quiet` suppresses notices. Notifications require a request to a server advertising a newer version; silence does not prove the CLI is current. Do not use the public updater to replace an unpublished development wheel.

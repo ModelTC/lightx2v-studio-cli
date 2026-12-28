@@ -1,6 +1,6 @@
 # CLI release checklist
 
-Applies to the 0.3.5 candidate, prepared 2026-12-18. This is a release procedure, not proof of publication. Preserve unrelated local work when preparing the release commit.
+Applies to the 0.3.6 candidate, prepared 2026-12-28. This is a release procedure, not proof of publication. Preserve unrelated local work when preparing the release commit.
 
 ## Before publication
 

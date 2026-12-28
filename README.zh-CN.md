@@ -2,7 +2,7 @@
 
 **把创作需求交给 Agent，也可以用终端精确控制每一步。**
 
-适用版本：CLI 0.3.5，标注「开发版」的功能需使用 main 源码和兼容服务 · 更新：2026-12-28 · 修订：2026-12-28-r1。
+适用版本：CLI 0.3.6 · 更新：2026-12-28 · 修订：2026-12-28-r2。
 
 > 使用前先完成安装与登录，再运行 `lightx2v models` 和 `lightx2v doctor`，确认模型与画布权限。
 
@@ -74,7 +74,7 @@ lightx2v doctor --json
 
 | 步骤 | 预期结果 |
 | --- | --- |
-| 检查版本 | 输出当前版本；新版功能要求 0.3.4，参考图引导要求 0.3.5 |
+| 检查版本 | 快捷生成、批量下载和中英文试听需要 CLI 0.3.6 及兼容服务 |
 | 查看帮助 | 能看到需要使用的命令，而不是 `invalid choice` |
 | 登录 | 在网页完成授权，CLI 返回成功 |
 | 查询模型 | 返回账户可用的 `task` / `model_cls` |
@@ -108,7 +108,7 @@ lightx2v run t2i/Qwen-Image-2512 \
 **macOS / Linux：官方脚本**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ModelTC/lightx2v-studio-cli/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/ModelTC/lightx2v-studio-cli/main/install.sh | bash
 ```
 
 **隔离安装：pipx**（先按 pipx 官方说明安装 pipx）
@@ -145,7 +145,7 @@ lightx2v --version
 普通模式在 **stderr** 输出文字提示。`--json` 模式以及始终输出 JSON 的公共画布命令在 **stderr** 输出单行 JSON 通知，**stdout 的业务对象／事件流保持原格式**。Agent 应分别读取两个通道，不能把 stderr 拼进 stdout 后统一 `JSON.parse`，也不能把更新通知视为操作失败或据此重提生成。`--quiet` 不显示更新提醒。示例通知（版本仅作演示）：
 
 ```json
-{"type":"update_available","current_version":"0.3.4","latest_version":"0.4.0","minimum_version":null,"requires_update":false,"update_command":"lightx2v update"}
+{"type":"update_available","current_version":"0.3.5","latest_version":"0.3.6","minimum_version":"0.1.0","requires_update":false,"update_command":"lightx2v update"}
 ```
 
 `requires_update=true` 表示当前版本低于服务要求的最低版本。收到通知后，Agent 应向用户说明，再按用户安排更新；通知本身不改变退出码。`lightx2v update` 需要 Bash，Windows 无 Bash 时按原安装方式通过 pip／pipx 更新。
@@ -381,11 +381,11 @@ lightx2v voice-clone tts --speaker-id SPEAKER_ID \
 
 合成支持 `--style`、`--speed`、`--volume`、`--pitch`、`--language`，具体约束查帮助与接口。默认输出 `cloned-voice.wav`。参考音频保留真实文件扩展名，例如 WAV、MP3 或 M4A；CLI 会据此声明上传类型。不再需要时再执行 `lightx2v voice-clone delete SPEAKER_ID`，普通重试不要自动删除音色。
 
-**开发版 · 中英文试听**　`voice-clone create` 创建音色后依次生成中、英文试听，链接见 `preview_urls`。指定 `--save-name` 时，CLI 会在两次试听尝试后保存音色。稍后用 `save` 也能关联已有试听，无需重新合成。
+**CLI 0.3.6 · 中英文试听**　`voice-clone create` 创建音色后依次生成中、英文试听，链接见 `preview_urls`。指定 `--save-name` 时，CLI 会在两次试听尝试后保存音色。稍后用 `save` 也能关联已有试听，无需重新合成。
 
 试听失败时，按语言查看 `preview_errors` 里的 `zh` 或 `en`。保留 `speaker_id`，不要重复创建音色。仅试听失败不影响保存和退出码。保存失败时返回 `save_error`，退出码为 1。
 
-### 4.7 图片与视频快捷命令（开发版）
+### 4.7 图片与视频快捷命令（CLI 0.3.6）
 
 先用 `lightx2v image --help` 和 `lightx2v video --help` 检查本机是否支持。以下命令会提交生成任务并消耗积分。加上 `--quote` 会先报价再直接提交，中途不会停下来等你确认。
 
@@ -401,7 +401,7 @@ lightx2v video --reference a.png --reference b.png --prompt "保留第一张的�
 
 视频优先选有声模型。没有对应的有声模型时，文生视频、首帧和首尾帧可使用无声模型。首尾帧与 `--reference` 不能混用。角色替换和动作迁移仍用 `lightx2v run animate/<model_cls> --image a.png --video motion.mp4`，具体参数见 `lightx2v models --task animate`。
 
-### 4.8 批量生成与下载（开发版）
+### 4.8 批量生成与下载（CLI 0.3.6）
 
 在支持批量的服务上，用 `run --count` 指定数量。下面的命令会先报价再提交 3 张图，`--no-download` 只跳过下载，生成仍会扣积分。
 
