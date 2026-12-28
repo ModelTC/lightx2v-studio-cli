@@ -114,6 +114,16 @@ class LightX2VClient:
     def quote(self, body: dict) -> dict:
         return self._request("POST", "/api/v1/billing/quote", json=body)
 
+    def batch_quote(self, body: dict) -> dict:
+        return self._request("POST", "/api/v1/generation-batches/quote", json=body)
+
+    def batch_submit(self, body: dict) -> dict:
+        return self._request("POST", "/api/v1/generation-batches", json=body)
+
+    def batch_get(self, batch_id: str) -> dict:
+        from uuid import UUID
+        return self._request("GET", f"/api/v1/generation-batches/{UUID(batch_id)}")
+
     def submit(self, body: dict) -> dict:
         return self._request("POST", "/api/v1/task/submit", json=body)
 
@@ -187,6 +197,12 @@ class LightX2VClient:
 
     def save_voice_clone(self, speaker_id: str, name: str) -> dict:
         return self._request("POST", "/api/v1/voice/clone/save", json={"speaker_id": speaker_id, "name": name})
+
+    def generate_voice_clone_preview(self, speaker_id: str, language: str) -> dict:
+        return self._request(
+            "POST", f"/api/v1/voice/clone/{speaker_id}/preview",
+            params={"language": language, "fixed": "true"}, timeout=180.0,
+        )
 
     def list_voice_clones(self) -> dict:
         return self._request("GET", "/api/v1/voice/clone/list")

@@ -4,6 +4,8 @@ import argparse
 import json
 from pathlib import Path
 
+import httpx
+
 from lightx2v.cli.client import ApiError
 from lightx2v.cli.commands._task_ops import with_client
 from lightx2v.cli.common_args import add_json_flag, add_quiet_flag
@@ -13,7 +15,7 @@ def add_parser(subparsers: argparse._SubParsersAction) -> None:
     parser = subparsers.add_parser("voice-clone", help="Create, save, list, synthesize, and delete cloned voices")
     nested = parser.add_subparsers(dest="voice_clone_command", required=True)
 
-    create = nested.add_parser("create", help="Upload reference audio and create a cloned voice")
+    create = nested.add_parser("create", help="Create a cloned voice and generate Chinese/English previews")
     create.add_argument("audio", help="Reference audio path")
     create.add_argument("--text", default="", help="Transcript of the reference audio; omitted means server ASR")
     create.add_argument("--save-name", help="Save cloned voice under this name after creation")
@@ -63,6 +65,22 @@ def _print_payload(args: argparse.Namespace, console, payload: dict) -> None:
 def handle_create(args: argparse.Namespace) -> int:
     def _run(client, args, console):
         data = client.create_voice_clone(args.audio, text=args.text)
+        if data.get("speaker_id"):
+            data["preview_urls"] = {}
+            preview_errors = {}
+            for language in ("zh", "en"):
+                try:
+                    preview = client.generate_voice_clone_preview(data["speaker_id"], language)
+                    data["preview_urls"].update(preview["preview_urls"])
+                except ApiError as exc:
+                    preview_errors[language] = {"status_code": exc.status_code, "message": exc.message}
+                except httpx.TransportError:
+                    preview_errors[language] = {
+                        "code": "connection_unavailable",
+                        "message": "Preview connection failed; keep the speaker_id and do not create another clone.",
+                    }
+            if preview_errors:
+                data["preview_errors"] = preview_errors
         if args.save_name and data.get("speaker_id"):
             try:
                 saved = client.save_voice_clone(data["speaker_id"], args.save_name)

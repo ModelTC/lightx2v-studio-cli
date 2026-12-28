@@ -2,7 +2,7 @@
 
 **把创作需求交给 Agent，也可以用终端精确控制每一步。**
 
-适用版本：CLI 0.3.5 · 更新：2026-12-18 · 修订：2026-12-18-r1。
+适用版本：CLI 0.3.5，标注「开发版」的功能需使用 main 源码和兼容服务 · 更新：2026-12-28 · 修订：2026-12-28-r1。
 
 > 使用前先完成安装与登录，再运行 `lightx2v models` 和 `lightx2v doctor`，确认模型与画布权限。
 
@@ -380,6 +380,46 @@ lightx2v voice-clone tts --speaker-id SPEAKER_ID \
 ```
 
 合成支持 `--style`、`--speed`、`--volume`、`--pitch`、`--language`，具体约束查帮助与接口。默认输出 `cloned-voice.wav`。参考音频保留真实文件扩展名，例如 WAV、MP3 或 M4A；CLI 会据此声明上传类型。不再需要时再执行 `lightx2v voice-clone delete SPEAKER_ID`，普通重试不要自动删除音色。
+
+**开发版 · 中英文试听**　`voice-clone create` 创建音色后依次生成中、英文试听，链接见 `preview_urls`。指定 `--save-name` 时，CLI 会在两次试听尝试后保存音色。稍后用 `save` 也能关联已有试听，无需重新合成。
+
+试听失败时，按语言查看 `preview_errors` 里的 `zh` 或 `en`。保留 `speaker_id`，不要重复创建音色。仅试听失败不影响保存和退出码。保存失败时返回 `save_error`，退出码为 1。
+
+### 4.7 图片与视频快捷命令（开发版）
+
+先用 `lightx2v image --help` 和 `lightx2v video --help` 检查本机是否支持。以下命令会提交生成任务并消耗积分。加上 `--quote` 会先报价再直接提交，中途不会停下来等你确认。
+
+```bash
+lightx2v image --prompt "海上日出"
+lightx2v image --image a.png --prompt "换成水彩风格"
+lightx2v video --prompt "慢慢拉远镜头"
+lightx2v video --first-frame a.png --last-frame b.png --prompt "从清晨过渡到黄昏"
+lightx2v video --reference a.png --reference b.png --prompt "保留第一张的人物，使用第二张的画风"
+```
+
+默认使用 Studio 推荐的模型和参数。要固定模型，先用 `lightx2v models` 查到 `model_cls`，再传 `--model`。指定的模型不可用时，CLI 会报错。
+
+视频优先选有声模型。没有对应的有声模型时，文生视频、首帧和首尾帧可使用无声模型。首尾帧与 `--reference` 不能混用。角色替换和动作迁移仍用 `lightx2v run animate/<model_cls> --image a.png --video motion.mp4`，具体参数见 `lightx2v models --task animate`。
+
+### 4.8 批量生成与下载（开发版）
+
+在支持批量的服务上，用 `run --count` 指定数量。下面的命令会先报价再提交 3 张图，`--no-download` 只跳过下载，生成仍会扣积分。
+
+```bash
+lightx2v run t2i/Qwen-Image-2512 --prompt "海边" --count 3 --no-download
+```
+
+省略 `--count` 走单任务入口。批量可选 1 至 4，具体看模型支持。Midjourney 固定用 `--count 4`，一组按一次任务计费。只有部分视频模型开放批量。带素材时使用已保存的素材引用。
+
+超时后，先把下面的 BATCH_ID 换成提交时打印的批次 ID 查询进度，避免重复扣费。只有参数完全相同的请求才能复用同一个 `--request-id`。
+
+```bash
+lightx2v result BATCH_ID --batch
+lightx2v result BATCH_ID --batch --position 2 -o second.png
+lightx2v result BATCH_ID --batch -o image.png
+```
+
+第一条按顺序列出链接或状态，第二条只下载第 2 张，第三条下载所有成功的图片，依次保存为 `image.png`、`image-2.png` 等。部分图片失败时，仍可按位置取回成功的图片。
 
 ## 5. 任务管理与结果交付
 
