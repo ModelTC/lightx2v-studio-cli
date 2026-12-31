@@ -22,12 +22,14 @@ curl -fsSL https://raw.githubusercontent.com/ModelTC/lightx2v-studio-cli/main/in
 ```bash
 pip install --upgrade pip
 pip install "git+https://github.com/ModelTC/lightx2v-studio-cli.git"
+lightx2v skill install
 ```
 
 With pipx (isolated env):
 
 ```bash
 pipx install "git+https://github.com/ModelTC/lightx2v-studio-cli.git"
+lightx2v skill install
 ```
 
 ## Option 3: local development
@@ -36,11 +38,14 @@ pipx install "git+https://github.com/ModelTC/lightx2v-studio-cli.git"
 git clone https://github.com/ModelTC/lightx2v-studio-cli.git
 cd lightx2v-studio-cli
 pip install -e .
+lightx2v skill install
 ```
 
-## Bundled Agent Skill
+## Bundled Agent Skills
 
-The recommended install script and `lightx2v update` also synchronize the version-matched bundled Skill. After direct pip/pipx installation or upgrade, run `lightx2v skill install`. Default: `~/.agents/skills/lightx2v-canvas`; use `--dir PATH` or `LIGHTX2V_SKILL_DIR` for another skills root. Existing local modifications are preserved with an error. No separate Skills repository is needed.
+Starting in 0.3.7 the script and `lightx2v update` sync both `lightx2v-use` and `lightx2v-canvas`. The public commands use main. Check `lightx2v --version` before relying on a candidate feature. The script prefers pipx. Without pipx it uses an active Python virtual environment, then user-site pip if permitted. With a managed Python installation use pipx or a virtual environment. Direct pip/pipx installs and upgrades need the `lightx2v skill install` step above.
+
+The sync is offline. It writes to `~/.agents/skills` by default. To select a different root use `--dir PATH` or set `LIGHTX2V_SKILL_DIR`. Use only one root. Local edits or conflicts stop the pair. Back up and move the conflicting folder before retrying. In Codex ask to use LightX2V for creation or pricing. Automatic Skill selection is available with the CLI alone. See [Agent Skills](README.md#agent-skills) for the Codex entry points, upgrade order and output format.
 
 ## Configure
 

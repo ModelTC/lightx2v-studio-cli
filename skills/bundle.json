@@ -1,0 +1,26 @@
+{
+  "skills": {
+    "lightx2v-canvas": {
+      "SKILL.md": "107e32b37ab9735be8aaf1c118f18038c97a65a58bd5379cec22d807c25715ed",
+      "references/generation.md": "b11f3b3508803cbd00214bcc347b919ddb336aab1277abee8c9e0dddf66ae6cf",
+      "references/s2v-multi.md": "6621013262a10f2f49f64a672c677fd8c1f6cefce8c8dff76d1c301d0a422500",
+      "references/voice-tts.md": "3983700b93768f7ebc6f9febccae5fcda6b1dfdf1ccbbd1e247025fc96147644"
+    },
+    "lightx2v-use": {
+      "SKILL.md": "543ba3a1226b1fefa60be3e256af3d3632f3452e58dcf0eb9a0a2973542cc740",
+      "agents/openai.yaml": "0ed1b5b6efbb5ab45926ff0bc8a5ac14701ad926e57ea17251b6a1e052d7d5aa",
+      "references/cli.md": "51adec0f1a382fea152849b97f2d1b7c26ee02db85aaffc788b1c2860af88e83",
+      "references/compare-cli.md": "2c69c8466abd74e293a7f53a80a79669e1a114a5c76148a4ec18ec24a1dcf469",
+      "references/creation.md": "c7a0f0109f1856ad303190dc64b7b24b90f2a3ea7c726ab94b60e0fc8185a6b7",
+      "references/desktop.md": "1dde46c91e52a5c6b069bfb095f62942b407552949bc26ffc725155e7d06b6d1",
+      "references/generation.md": "b11f3b3508803cbd00214bcc347b919ddb336aab1277abee8c9e0dddf66ae6cf",
+      "references/product-shot.md": "d2dc9c569eedfb1e2f012678781709c41bfcd88018b2d11ea09b5023a18916e5",
+      "references/s2v-multi.md": "6621013262a10f2f49f64a672c677fd8c1f6cefce8c8dff76d1c301d0a422500",
+      "references/voice-tts.md": "3983700b93768f7ebc6f9febccae5fcda6b1dfdf1ccbbd1e247025fc96147644",
+      "scripts/compare.py": "ca1edfdda1c18a75e1f26520b8041120bab35c40f5f5f9e892078ed8b88adacb",
+      "scripts/quote.py": "7f444184b26696fee17134c909ada2cb1660f50c0febb22f284543fbb88d1767",
+      "scripts/rules.py": "34d79b2f1ebbaf68dbb996214a8c78a8f67e40f159bcd38f82ce042b828f6b28"
+    }
+  },
+  "source": "ModelTC/LightX2V-Skills"
+}

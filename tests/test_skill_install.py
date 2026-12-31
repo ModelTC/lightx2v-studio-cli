@@ -14,7 +14,10 @@ def source_fixture(tmp_path, monkeypatch):
     (source / "references").mkdir(parents=True)
     (source / "SKILL.md").write_text("---\nname: lightx2v-canvas\ndescription: fixture\n---\nold")
     (source / "references" / "guide.md").write_text("old guide")
-    monkeypatch.setattr(skill_install, "skill_source", lambda: source)
+    bundles = skill_install._bundles()
+    monkeypatch.setattr(skill_install, "_bundles", lambda: {
+        **bundles, skill_install.SKILL_NAME: skill_install._payload(source),
+    })
     return source
 
 
@@ -109,6 +112,7 @@ def test_install_script_also_syncs_bundled_skill(tmp_path):
     script = Path(__file__).resolve().parents[1] / "install.sh"
     result = subprocess.run(["bash", str(script)], capture_output=True, text=True,
                             env={**os.environ, "PATH": str(binary) + os.pathsep + os.environ["PATH"],
+                                 "PIPX_BIN_DIR": str(binary), "HOME": str(tmp_path),
                                  "TEST_INSTALL_LOG": str(log)})
     assert result.returncode == 0, result.stderr
     assert log.read_text().splitlines() == ["pipx", "--version", "skill install"]

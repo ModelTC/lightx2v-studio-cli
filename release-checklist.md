@@ -1,6 +1,13 @@
 # CLI release checklist
 
-Applies to the 0.3.6 candidate, prepared 2026-12-28. This is a release procedure, not proof of publication. Preserve unrelated local work when preparing the release commit.
+Applies to the 0.3.7 candidate, prepared 2026-12-31. This is a release procedure, not proof of publication. Preserve unrelated local work when preparing the release commit.
+
+## Bundled Skills for 0.3.7
+
+- Edit both Skills in `ModelTC/LightX2V-Skills`. Record the reviewed source revision with the release. From that checkout run `python -I -B tests/lightx2v_use/export_cli.py NEW_DIRECTORY`. Compare with this CLI's `skills/`, replace the generated release snapshot in a clean worktree and run `python -I -B tests/lightx2v_use/export_cli.py --check PATH_TO_CLI/skills`. Never edit a generated Skill by hand.
+- Verify `bundle.json` and all listed files in the sdist, rebuilt wheel and both installed directories. Retest direct pip and pipx, a 0.3.6 Canvas-only upgrade, conflict protection and rollback on a failed second replacement. Keep `skill install --json` compatible with the original Canvas fields.
+- Offer Studio 0.3.0-rc.3 before publishing CLI 0.3.7. Check both installation orders in disposable Codex profiles, including `$lightx2v-use` after plugin removal. Check the creation Skill named `lightx2v-use` is available for implicit selection with just the CLI, with both installed and after plugin removal. The plugin registers `studio-entry` and must not add a second `lightx2v-use`.
+- **Feishu not synchronized** for 2026-12-31-r2. The full draft is `README.zh-CN.md`. Reopen the cloud copy and verify chapters 2, 3 and 10 when authorized.
 
 ## Before publication
 
@@ -31,7 +38,7 @@ Source preparation and local build/tests are distinct from public publication. S
 
 ## Bundled Skill PR preparation (2026-12-08)
 
-- The CLI owns `skills/lightx2v-canvas`; wheel and sdist must ship that exact source. The install script and `lightx2v update` synchronize it; direct pip/pipx installation needs `lightx2v skill install`. Preserve edited Skill folders instead of silently replacing them.
+- Historical policy through CLI 0.3.6 only. The CLI owned `skills/lightx2v-canvas` and the wheel and sdist shipped that source. The install script and `lightx2v update` synchronize it; direct pip/pipx installation needs `lightx2v skill install`. Preserve edited Skill folders instead of silently replacing them.
 - Public Skills repository migration, website/API documentation entry changes and real public install/update remain release tasks. Do not advertise the bundled path on main until this PR is merged and installable.
 - Verified tutorial revision: 2026-12-08-r1. **Feishu synchronized and reopened on 2026-12-08** at https://my.feishu.cn/wiki/P7e4wqY1uie5kAklYlncbxckn8b. The complete copied text matches the approved revision; native tables and code blocks were preserved. The quick-start and model-parameter tables were checked after cloud reload, including their column widths and wrapping.
 - This change is prepared for PR review only. Do not publish a tag, package, release policy or website change as part of the commit.

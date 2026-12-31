@@ -8,9 +8,9 @@ from lightx2v.cli.skill_install import install_skill
 
 
 def add_parser(subparsers):
-    parser = subparsers.add_parser("skill", help="Install the CLI's version-matched Agent Skill")
+    parser = subparsers.add_parser("skill", help="Install the CLI's version-matched Agent Skills")
     commands = parser.add_subparsers(dest="skill_command", required=True)
-    install = commands.add_parser("install", help="Install/update the bundled Skill without network or login")
+    install = commands.add_parser("install", help="Install/update lightx2v-use and lightx2v-canvas offline")
     install.add_argument("--dir", help="Agent skills root (default: ~/.agents/skills)")
     install.add_argument("--json", action="store_true")
     install.set_defaults(handler=handle)
@@ -28,5 +28,6 @@ def handle(args):
     if args.json:
         print(json.dumps(result))
     else:
-        print(f"Installed {result['skill']} for CLI {result['cli_version']}: {result['path']}")
+        for entry in result["skills"]:
+            print(f"Installed {entry['skill']} for CLI {result['cli_version']}: {entry['path']}")
     return 0

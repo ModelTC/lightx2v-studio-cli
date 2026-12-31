@@ -2,7 +2,9 @@
 
 **把创作需求交给 Agent，也可以用终端精确控制每一步。**
 
-适用版本：CLI 0.3.6 · 更新：2026-12-28 · 修订：2026-12-28-r2。
+适用版本 CLI 0.3.7 候选版 · 更新 2026-12-31 · 修订 2026-12-31-r2。
+
+> 0.3.7 随 CLI 提供 `lightx2v-use` 和 `lightx2v-canvas`。GitHub 安装命令与 `lightx2v update` 使用公开 main，合入前仍会得到旧版。请用 `lightx2v --version` 核对。
 
 > 使用前先完成安装与登录，再运行 `lightx2v models` 和 `lightx2v doctor`，确认模型与画布权限。
 
@@ -50,7 +52,7 @@ CLI 也不是本地视频剪辑软件。“生成片段”不自动等于“剪�
 
 准备一个能够运行终端命令的 Agent，以及可使用 LightX2V 的账户。把下面整段文字发给 Agent，**不要把这段自然语言粘贴到终端**。
 
-> 请安装或更新 LightX2V CLI 与配套 Skill，按官方仓库 https://github.com/ModelTC/lightx2v-studio-cli 的安装说明操作。安装后阅读配套 Skill，检查可用性，引导我完成浏览器登录授权，介绍当前可用的创作能力。等我提出创作要求再生成。新版尚未发布或服务不支持时，请说明缺少什么。
+> 请安装或更新 LightX2V CLI 与配套的 lightx2v-use、lightx2v-canvas，按官方仓库 https://github.com/ModelTC/lightx2v-studio-cli 的安装说明操作。安装后阅读配套 Skill，检查可用性，引导我完成浏览器登录授权，介绍当前可用的创作能力。等我提出创作要求再生成。新版尚未发布或服务不支持时，请说明缺少什么。
 
 配置完成后，可以继续发：
 
@@ -58,7 +60,7 @@ CLI 也不是本地视频剪辑软件。“生成片段”不自动等于“剪�
 
 **成功标准**：Agent 报告实际 CLI 版本、连接的服务、模型查询结果和画布可用性；保存画布后给出真实画布标识或服务返回的链接。只回复“已配置”不够。
 
-Skill 可辅助 Agent 理解流程，但不是所有命令的前置依赖。新版 Script 字段和请求格式可以直接向服务查询，不能用旧 Skill 覆盖服务返回的规范。
+只使用命令行时，可以直接运行 CLI。新版 Script 字段和请求格式可以直接向服务查询，不能用旧 Skill 覆盖服务返回的规范。
 
 ### 2.2 路线 B：粘贴到终端
 
@@ -74,7 +76,7 @@ lightx2v doctor --json
 
 | 步骤 | 预期结果 |
 | --- | --- |
-| 检查版本 | 快捷生成、批量下载和中英文试听需要 CLI 0.3.6 及兼容服务 |
+| 检查版本 | 快捷生成、批量下载和中英文试听从 0.3.6 起提供，需要兼容服务。随包安装两份 Skill 从 0.3.7 起提供 |
 | 查看帮助 | 能看到需要使用的命令，而不是 `invalid choice` |
 | 登录 | 在网页完成授权，CLI 返回成功 |
 | 查询模型 | 返回账户可用的 `task` / `model_cls` |
@@ -116,9 +118,10 @@ curl -fsSL https://raw.githubusercontent.com/ModelTC/lightx2v-studio-cli/main/in
 ```bash
 pipx install "git+https://github.com/ModelTC/lightx2v-studio-cli.git"
 lightx2v --version
+lightx2v skill install
 ```
 
-已经用 pipx 安装时，可以运行 `pipx upgrade lightx2v-cli`。避免同时用多个 Python / pipx 环境安装，造成执行到旧版本。
+已经用 pipx 安装时，运行 `pipx upgrade lightx2v-cli` 后再运行 `lightx2v skill install`。避免同时用多个 Python / pipx 环境安装，造成执行到旧版本。
 
 **Python 虚拟环境：macOS / Linux**
 
@@ -127,6 +130,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade "git+https://github.com/ModelTC/lightx2v-studio-cli.git"
 lightx2v --version
+lightx2v skill install
 ```
 
 这是官方 Git 安装方式加上隔离环境。不要使用 `sudo pip` 绕过系统 Python 的管理限制。
@@ -207,17 +211,27 @@ lightx2v doctor --json
 
 公共画布需要服务支持并授予账户 Canvas 权益。自检返回 404、协议不可用或权限不足时，检查目标服务版本和账户权限。
 
-### 3.6 安装 Agent Skill
+### 3.6 使用随 CLI 安装的两个 Skill
 
-直接用 pip/pipx 安装后，同步随包 Skill：
+从 0.3.7 起，官方安装脚本和 `lightx2v update` 会同步两份 Skill。脚本优先使用 pipx，没有 pipx 时使用已激活的 Python 虚拟环境，再其次是当前用户的 pip。系统限制用户安装时，请使用 pipx 或虚拟环境。直接用 pip、pipx 或本地 wheel 安装和升级时，包里已经带齐文件，需再执行一次 `lightx2v skill install`。同步可以离线完成，不需要登录，不会上传素材或产生积分消费。
+
+| 想做什么 | 在 Codex 中怎么用 |
+| --- | --- |
+| 做分镜、比较不同模型的费用与效果、接续创作 | 直接说「用 LightX2V 给这张商品图比较两个 5 秒视频模型，只询价，不上传、不生成。」 |
+| 查 CLI 参数、排错、编辑画布节点或恢复运行 | 输入 `$lightx2v-canvas`。原有图像、语音、音色克隆和多人数字人参考说明仍保留。 |
+| 已安装 Studio 插件 | 可从 `@lightx2v` 选择 **LightX2V Studio**。新版插件优先沿用本地创作 Skill。卸载插件后本地自动匹配仍可用。 |
+
+只装 0.3.7 修订版，Codex 也可以根据需求自动选择 `lightx2v-use`，无需每次输入 Skill 名称。新对话里说出 LightX2V 或继续已明确的项目即可。自动选择由宿主和模型决定。若没有选中，可输入 `$lightx2v-use`。泛泛地说「帮我做个视频」不默认指定平台。自动选择不代表同意上传或付费生成。
+
+已装插件时，先将旧插件换至 `0.3.0-rc.3`，再升级 CLI。rc.1 的对比程序只接受 CLI 0.3.6，rc.2 会额外注册一份同名创作 Skill。rc.3 兼容 CLI 0.3.6 和 0.3.7。旧版内部路径 `$lightx2v-studio:lightx2v-use` 改用 `@LightX2V Studio`。只用 CLI 无需安装插件。CLI 不添加插件市场或改写 Codex 配置。
 
 ```bash
-lightx2v skill install
-# 如需安装到其他 Agent 的 Skills 根目录
-lightx2v skill install --dir ~/.codex/skills --json
+lightx2v skill install --json
 ```
 
-安装脚本和 `lightx2v update` 会同步安装配套 Skill；直接用 pip／pipx 安装或升级后，执行上面的 `skill install`。默认安装到 `~/.agents/skills/lightx2v-canvas`，可用 `--dir` 或 `LIGHTX2V_SKILL_DIR` 指定 Skills 根目录。检测到本地 Skill 已被修改时，命令会保留原目录并报错。按目标 Agent 的规则加载 [Canvas Skill](https://github.com/ModelTC/lightx2v-studio-cli/blob/main/skills/lightx2v-canvas/SKILL.md)；其中包含 TTS、音色克隆和多人数字人的参考说明，具体参数仍以实时模型能力为准。
+默认根目录是 `~/.agents/skills`。需要自定义位置时，改用 `lightx2v skill install --dir PATH --json`，或在安装、更新前设置 `LIGHTX2V_SKILL_DIR`。同一个 Agent 只选一个根目录。同步后新开会话。`skills` 数组分别列出两个目录的结果，原有顶层 `skill`、`path`、`updated` 继续描述 `lightx2v-canvas`。
+
+如果其中一个目录有本地改动、同名冲突或符号链接，命令会报错并保留原内容。先备份并移走提示的冲突目录，再用当前版本重新同步。同步报错时 CLI 本身可能已更新，请核对版本。不要清理登录信息和原任务回执。两份 Skill 统一在 [LightX2V-Skills](https://github.com/ModelTC/LightX2V-Skills) 维护，用户不用另行克隆或全局安装该仓库。
 
 ## 4. 图片、视频与音频生成
 
@@ -1016,7 +1030,7 @@ CLI 从当前目录向父目录寻找已有 `.lightx2v/project.json`；不同项
 | `voices` / `tts` | 内置音色查询与台词合成 |
 | `voice-clone create / save / list / tts / delete` | 克隆音色与管理 |
 | `doctor` | 公共画布协议与账户就绪检查 |
-| `skill install [--dir PATH] [--json]` | 安装或更新 CLI 同版本配套 Skill |
+| `skill install [--dir PATH] [--json]` | 离线安装或更新 `lightx2v-use` 与 `lightx2v-canvas` |
 | `canvas list / get / inputs` | 列出、读取画布、查看运行输入 |
 | `canvas create / use / rename / delete` | 创建、选择、改名、删除画布 |
 | `canvas context / unuse` | 查看有效账户和目录绑定、解除当前目录绑定 |
