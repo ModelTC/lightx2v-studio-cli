@@ -1,11 +1,13 @@
 ---
 name: lightx2v-canvas
-description: Use the LightX2V CLI for images, video, speech, cloned voices and owned Canvas editing, scripts, anchors and recoverable generation from an external agent.
+description: LightX2V CLI 命令与排错、画布节点编辑、锚点、脚本和运行恢复。Use for explicit LightX2V CLI help, automation and Canvas operations.
 ---
 
 # LightX2V CLI and Canvas
 
-This Skill is bundled with the CLI and uses its public interfaces. Check the installed version with lightx2v --version after installation or an update. Install/update this exact bundled copy with lightx2v skill install; do not fetch a separate Skills repository.
+This Skill is bundled with the CLI and uses its public interfaces. Check the installed version with lightx2v --version after installation or an update. Run `lightx2v skill install` to sync both bundled Skills. No separate download is needed.
+
+Keep one owner per request. For a Studio creation or model comparison, use the selected Studio plugin or `$lightx2v-use`. If this guide is consulted for command syntax, preserve the original operation and confirmation. Never submit a second time.
 
 ## Read the relevant reference
 

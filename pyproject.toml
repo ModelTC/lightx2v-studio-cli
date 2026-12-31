@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "lightx2v-cli"
-version = "0.3.6"
+version = "0.3.7"
 description = "Command-line client for the LightX2V OpenAPI (video/image generation)"
 requires-python = ">=3.10"
 readme = "README.md"
@@ -30,7 +30,7 @@ dependencies = [
 Homepage = "https://x2v.light-ai.top"
 Documentation = "https://x2v.light-ai.top/api-docs"
 Repository = "https://github.com/ModelTC/lightx2v-studio-cli"
-Skills = "https://github.com/ModelTC/lightx2v-studio-cli/tree/main/skills"
+Skills = "https://github.com/ModelTC/LightX2V-Skills"
 API = "https://x2v.light-ai.top/openapi.json"
 
 [project.scripts]
@@ -41,6 +41,8 @@ packages = ["lightx2v"]
 
 [tool.hatch.build.targets.wheel.force-include]
 "skills/lightx2v-canvas" = "lightx2v/_bundled_skills/lightx2v-canvas"
+"skills/lightx2v-use" = "lightx2v/_bundled_skills/lightx2v-use"
+"skills/bundle.json" = "lightx2v/_bundled_skills/bundle.json"
 
 [tool.hatch.build.targets.sdist]
-include = ["/lightx2v", "/skills/lightx2v-canvas", "/tests", "/README.md", "/README.zh-CN.md", "/cli-install.md", "/install.sh", "/LICENSE", "/pyproject.toml"]
+include = ["/lightx2v", "/skills/lightx2v-canvas", "/skills/lightx2v-use", "/skills/bundle.json", "/tests", "/README.md", "/README.zh-CN.md", "/cli-install.md", "/release-checklist.md", "/install.sh", "/LICENSE", "/pyproject.toml"]

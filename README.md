@@ -7,20 +7,23 @@ On a server with browser authorization enabled, CLI v0.3.3+ supports lightx2v lo
 
 Command-line client for **LightX2V** — submit, poll, and download AI image/video generation tasks, generate TTS audio, and manage cloned voices via [x2v.light-ai.top](https://x2v.light-ai.top) OpenAPI.
 
-`run --prompt` is required only when the target model requires a prompt. Restoration models can run without a placeholder prompt; the server validates each model’s required fields. CLI 0.3.6 adds `image` and `video` shortcuts, `run --count` for batches, per-image downloads and Chinese and English previews for cloned voices. Model and batch availability depends on the server. Run `lightx2v update` to update the CLI and its default Skill, then reload the Skill in your agent.
+`run --prompt` is required only when the target model requires a prompt. Restoration models can run without a placeholder prompt; the server validates each model’s required fields. CLI 0.3.6 adds `image` and `video` shortcuts, `run --count` for batches, per-image downloads and Chinese and English previews for cloned voices. Model and batch availability depends on the server. CLI 0.3.7 pairs the existing Canvas Skill with `lightx2v-use`. Open a new agent session after installing or updating.
 
 Video generation uses whole seconds for `--duration`; fractional audio duration remains valid for `s2v` quotes. Reported credits come from the server quote, with no fixed API-to-web multiplier assumed.
 
 ## Install
 
+The commands below use public main. Check `lightx2v --version`. The two-Skill bundle is available in the 0.3.7 candidate and will appear on main after release.
+
 ```bash
 curl -fsSL https://raw.githubusercontent.com/ModelTC/lightx2v-studio-cli/main/install.sh | bash
 ```
 
-Or with pip / pipx:
+Or with pip in a virtual environment
 
 ```bash
 pip install "git+https://github.com/ModelTC/lightx2v-studio-cli.git"
+lightx2v skill install
 ```
 
 See [cli-install.md](./cli-install.md) for details.
@@ -135,25 +138,20 @@ lightx2v canvas run CANVAS_ID \
 lightx2v canvas outputs CANVAS_ID RUN_ID
 ```
 
-## Agent skill
+## Agent Skills
 
-The install script and `lightx2v update` install/update the CLI and its bundled
-`lightx2v-canvas` Skill together. The Skill ships in the wheel, uses the same CLI
-version, and defaults to `~/.agents/skills/lightx2v-canvas`; no separate Skills
-repository is required. After direct pip/pipx installation or upgrade, run:
+The install script and `lightx2v update` sync both Skills to `~/.agents/skills`.
+Direct pip, pipx and wheel installs include the same files. Run `lightx2v skill install` once after each direct install or upgrade to make them available to the agent.
 
-```bash
-lightx2v skill install
-# Optional: select another Agent skills root
-lightx2v skill install --dir ~/.codex/skills --json
-```
+- Ask “Use LightX2V to compare two video models and show prices without generating.” Codex can select [lightx2v-use](skills/lightx2v-use/SKILL.md) automatically. You can also select `$lightx2v-use` explicitly. Selection does not approve uploads or paid runs.
+- Use `$lightx2v-canvas` for [command help, automation and Canvas operations](skills/lightx2v-canvas/SKILL.md).
+- The optional Studio plugin routes `@LightX2V Studio` to the local creative Skill when available. Update previous plugins to 0.3.0-rc.3 before switching to this CLI. The old internal plugin shortcut is now `$lightx2v-studio:studio-entry`. Removing the plugin leaves CLI discovery intact.
 
-`LIGHTX2V_SKILL_DIR` also selects the skills root. Installation is offline and
-does not log in, generate media or change credentials. Locally modified Skill
-files are preserved and reported as a conflict rather than overwritten.
-Bundled source: [CLI and Canvas Skill](skills/lightx2v-canvas/SKILL.md).
+For a different root, use `lightx2v skill install --dir PATH --json` or set `LIGHTX2V_SKILL_DIR` consistently. Choose one root. The `skills` array reports both results. Legacy top-level fields describe Canvas. The sync runs offline, preserves login data and does not change Codex configuration. A local edit or conflict blocks both replacements. Back up the affected directory, move it aside, then run the command again. The CLI package may already have been updated.
 
-The [Chinese guide](README.zh-CN.md) and [Feishu tutorial](https://my.feishu.cn/wiki/P7e4wqY1uie5kAklYlncbxckn8b) cover CLI 0.3.6 (revision 2026-12-28-r2).
+The [Chinese guide](README.zh-CN.md) covers CLI 0.3.7 (candidate revision 2026-12-31-r2). The [Feishu tutorial](https://my.feishu.cn/wiki/P7e4wqY1uie5kAklYlncbxckn8b) sync is pending.
+
+Maintainers generate `skills/` from [ModelTC/LightX2V-Skills](https://github.com/ModelTC/LightX2V-Skills). See the [release checklist](release-checklist.md). Installation and builds need no extra repository.
 
 ## Links
 
